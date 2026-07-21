@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>try{document.documentElement.setAttribute("data-theme", localStorage.getItem("indrhack-theme")||"dark");}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1428" />
+  <title>Mi panel — Academia Indrhack</title>
+  <meta name="description" content="Panel personal del estudiante en Academia Indrhack." />
+  <link rel="icon" type="image/png" href="assets/img/logo-indrhack.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo-indrhack.png" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <header class="navbar">
+    <a href="index.html" class="navbar__brand">
+      <img src="assets/img/logo-indrhack.png" alt="Academia Indrhack" style="height:32px;width:32px;object-fit:contain;border-radius:50%">
+      ACADEMIA INDRHACK
+    </a>
+    <nav class="navbar__links">
+      <a href="cursos.html" title="Ver todos los cursos disponibles">Cursos</a>
+      <a href="chat.html" title="Chatear con la comunidad">Chat</a>
+      <a href="ia-asistente.html" title="Hablar con el asistente de inteligencia artificial">IA</a>
+      <a href="noticias.html" title="Ver noticias y novedades">Noticias</a>
+      <a href="configuracion.html" title="Configurar tu cuenta">Configuración</a>
+            <a href="ayuda.html" title="Guía de uso: cómo funciona la Academia">Ayuda</a>
+      <a href="clases-termux.html" title="Comandos de Termux">Termux</a>
+      <a href="notificaciones.html" title="Ver tus notificaciones">Notificaciones</a>
+      <div class="navbar__session" data-session-slot></div>
+    </nav>
+    <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro/oscuro">
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <button class="navbar__toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- TABBAR móvil — orden por uso frecuente de estudiante -->
+  <nav class="tabbar" aria-label="Navegación principal">
+    <div class="tabbar__inner">
+      <a href="cursos.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span>
+        Cursos
+      </a>
+      <a href="chat.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+        Chat
+      </a>
+      <a href="panel-usuario.html" class="tabbar__item active">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><polyline points="4 17 4 10 12 3 20 10 20 17"/><rect x="9" y="17" width="6" height="7"/></svg></span>
+        Mi Panel
+      </a>
+      <a href="ia-asistente.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></span>
+        IA
+      </a>
+      <a href="#ranking" class="tabbar__item" id="tab-ranking-btn">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        Ranking
+      </a>
+      <a href="notificaciones.html" class="tabbar__item" style="position:relative">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+        <span class="tabbar__label">Avisos</span>
+        <span class="notif-dot" data-notif-dot style="display:none"></span>
+      </a>
+    </div>
+  </nav>
+
+  <main class="dashboard">
+
+    <!-- SIDEBAR desktop — orden por prioridad de uso -->
+    <aside class="sidebar">
+      <p class="sidebar__title">Aprendizaje</p>
+      <nav class="sidebar__links">
+        <a href="cursos.html">📚 Cursos</a>
+        <a href="clase.html" id="link-continuar-clase">▶️ Última clase</a>
+        <a href="ia-asistente.html">🤖 Asistente IA</a>
+      </nav>
+
+      <div class="sidebar__divider"></div>
+      <p class="sidebar__title">Comunidad</p>
+      <nav class="sidebar__links">
+        <a href="chat.html">💬 Chat</a>
+        <a href="redes.html">🌐 Redes</a>
+        <a href="noticias.html">📰 Noticias</a>
+      </nav>
+
+      <div class="sidebar__divider"></div>
+      <p class="sidebar__title">Mi cuenta</p>
+      <nav class="sidebar__links">
+        <a href="panel-usuario.html" class="active">🏠 Resumen</a>
+        <a href="titulos.html">🏆 Mis Títulos</a>
+        <a href="ficha.html">📋 Mi Ficha</a>
+        <a href="#ranking" id="sidebar-ranking-link">🏅 Ranking</a>
+        <a href="perfil.html">👤 Perfil</a>
+        <a href="configuracion.html">⚙️ Configuración</a>
+      </nav>
+      <div id="admin-back-link" style="display:none;margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <a href="panel-admin.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center">🛠️ Panel Admin</a>
+      </div>
+    </aside>
+
+    <section class="panel-content">
+
+      <!-- CABECERA con bienvenida y estado -->
+      <div class="panel-header">
+        <div>
+          <h1 class="section-title" style="font-size:1.5rem">Hola, <span class="accent" data-user-name>—</span> 👋</h1>
+          <p class="section-subtitle" style="margin:0">Tu progreso en Academia Indrhack</p>
+        </div>
+        <span class="badge badge--aprobado">✓ Cuenta aprobada</span>
+      </div>
+
+      <!-- Continuar donde te quedaste (se muestra solo si hay una última clase) -->
+      <a href="clase.html" id="continuar-card" class="card" style="display:none;margin-bottom:1.5rem;text-decoration:none;color:var(--text);border-color:rgba(204,34,0,0.35)">
+        <div style="display:flex;align-items:center;gap:0.75rem;justify-content:space-between;flex-wrap:wrap">
+          <div>
+            <p class="section-subtitle" style="margin:0 0 3px">▶️ Continuar donde te quedaste</p>
+            <h3 style="margin:0;font-size:1rem" id="continuar-titulo">—</h3>
+          </div>
+          <span class="btn btn--primary btn--small">Ir a la clase</span>
+        </div>
+      </a>
+
+      <!-- ① STATS: lo primero que quiere saber un estudiante -->
+      <div class="stat-grid" style="margin-bottom:1.5rem">
+        <div class="stat-card" style="border-color:rgba(198,169,101,0.3)">
+          <div class="stat-card__value" data-user-rango style="color:var(--color-accent-fg);font-size:1.1rem">—</div>
+          <div class="stat-card__label">🎖️ Rango actual</div>
+        </div>
+        <div class="stat-card" style="border-color:rgba(227,179,65,0.3)">
+          <div class="stat-card__value" data-user-puntos style="color:var(--gold)">—</div>
+          <div class="stat-card__label">⭐ Puntos totales</div>
+        </div>
+        <div class="stat-card" style="border-color:rgba(63,143,95,0.3)">
+          <div class="stat-card__value" data-user-ranking style="color:var(--color-success-fg)">—</div>
+          <div class="stat-card__label">🏅 Ranking global</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card__value" data-user-username style="font-size:1rem">—</div>
+          <div class="stat-card__label">👤 Usuario</div>
+        </div>
+      </div>
+
+      <!-- ② ACCIÓN PRINCIPAL: ir a estudiar (CTA más importante) -->
+      <div class="card" style="margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;border-color:rgba(198,169,101,0.25);background:rgba(198,169,101,0.04)">
+        <div>
+          <h2 style="font-size:1rem;font-weight:600;margin-bottom:0.2rem">¿Listo para seguir aprendiendo?</h2>
+          <p style="margin:0;font-size:0.875rem;color:var(--text-soft)">Retoma donde lo dejaste o explora nuevos cursos.</p>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <a href="cursos.html" class="btn btn--primary">📚 Ver cursos</a>
+          <a href="ia-asistente.html" class="btn btn--outline">🤖 Preguntar a la IA</a>
+        </div>
+      </div>
+
+      <!-- ③ MIS QUIZZES: pendientes y resultados (acción directa del estudiante) -->
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:0.75rem">
+        <h2 class="section-title" style="margin:0">Mis <span class="accent">Quizzes</span> 🧠</h2>
+        <a href="cursos.html" class="btn btn--small btn--ghost">Ir a cursos →</a>
+      </div>
+      <p class="section-subtitle" style="margin-bottom:1rem">Estado de los quizzes que enviaste al administrador.</p>
+      <div id="mis-quizzes-lista" style="margin-bottom:2rem">
+        <p class="section-subtitle">Cargando quizzes...</p>
+      </div>
+
+      <!-- ④ MIS LOGROS: cursos aprobados y proyectos -->
+      <h2 class="section-title" style="margin-bottom:0.75rem">Mis <span class="accent">Logros</span> 🏆</h2>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:2rem">
+        <div class="card" style="padding:1rem">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">📚 CURSOS APROBADOS</div>
+          <div id="mis-cursos-logros"><p style="color:var(--text-muted);font-size:0.85rem">Cargando...</p></div>
+        </div>
+        <div class="card" style="padding:1rem">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.08em;color:var(--text-muted);margin-bottom:0.75rem">🏆 PROYECTOS</div>
+          <div id="mis-proyectos-logros"><p style="color:var(--text-muted);font-size:0.85rem">Cargando...</p></div>
+        </div>
+      </div>
+
+      <!-- ⑤ NOTICIAS RECIENTES: mantenerse al día -->
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:0.75rem">
+        <h2 class="section-title" style="margin:0">Últimas <span class="accent">Noticias</span> 📰</h2>
+        <a href="noticias.html" class="btn btn--small btn--ghost">Ver todas →</a>
+      </div>
+      <div id="noticias-recientes" style="margin-bottom:2rem">
+        <p class="section-subtitle">Cargando noticias...</p>
+      </div>
+
+      <!-- ⑥ ACCESOS RÁPIDOS: comunidad y perfil (secundarios) -->
+      <h2 class="section-title" style="margin-bottom:0.75rem">Accesos rápidos</h2>
+      <div class="card-grid" style="margin-bottom:2rem">
+        <a href="chat.html" class="card">
+          <h3>💬 Chat</h3>
+          <p class="section-subtitle" style="margin:0">Habla con la comunidad, comparte dudas y avances.</p>
+        </a>
+        <a href="titulos.html" class="card">
+          <h3>🏆 Mis Títulos</h3>
+          <p class="section-subtitle" style="margin:0">Consulta tus certificados y títulos obtenidos.</p>
+        </a>
+        <a href="redes.html" class="card">
+          <h3>🌐 Redes</h3>
+          <p class="section-subtitle" style="margin:0">Únete a los canales oficiales de la academia.</p>
+        </a>
+      </div>
+
+      <!-- ⑦ CAMBIAR CONTRASEÑA: al final, es raro hacerlo -->
+      <details style="margin-bottom:2rem">
+        <summary style="cursor:pointer;font-size:0.875rem;font-weight:600;color:var(--text-soft);padding:0.5rem 0;border-top:1px solid var(--border);list-style:none;display:flex;align-items:center;gap:0.5rem">
+          ⚙️ Cambiar contraseña
+        </summary>
+        <div class="card" style="max-width:480px;margin-top:1rem">
+          <form id="pwd-form">
+            <div class="field">
+              <label for="pwd-nueva">Nueva contraseña</label>
+              <div class="pwd-wrap" style="position:relative">
+                <input type="password" id="pwd-nueva" name="nueva" minlength="8" required placeholder="Mínimo 8 caracteres" />
+                <button type="button" onclick="togglePwd('pwd-nueva')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#888;cursor:pointer;font-size:1rem;padding:0;line-height:1">👁</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="pwd-confirmar">Confirmar nueva contraseña</label>
+              <div class="pwd-wrap" style="position:relative">
+                <input type="password" id="pwd-confirmar" name="confirmar" minlength="8" required placeholder="Repite la contraseña" />
+                <button type="button" onclick="togglePwd('pwd-confirmar')" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:#888;cursor:pointer;font-size:1rem;padding:0;line-height:1">👁</button>
+              </div>
+            </div>
+            <button type="submit" class="btn btn--outline">Cambiar contraseña</button>
+            <div class="form-message" id="pwd-message"></div>
+          </form>
+        </div>
+      </details>
+
+    </section>
+  </main>
+
+  <!-- RANKING OVERLAY -->
+  <div id="ranking-overlay" style="display:none;position:fixed;inset:0;background:rgba(1,4,9,0.88);z-index:500;overflow-y:auto;padding:1rem">
+    <div style="max-width:560px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5rem;padding-top:0.5rem">
+        <div>
+          <h1 class="section-title" style="margin:0">🏅 Ranking <span class="accent">Global</span></h1>
+          <p class="section-subtitle" style="margin:0.25rem 0 0">Clasificación por puntos totales</p>
+        </div>
+        <button id="ranking-close" class="btn btn--outline btn--small">✕ Cerrar</button>
+      </div>
+      <div id="ranking-lista">
+        <p class="section-subtitle">Cargando ranking…</p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    ACADEMIA INDRHACK — Formación en Informática, Ciberseguridad y Hacking Ético
+  </footer>
+
+  <script src="js/particles.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/notif-widget.js"></script>
+  <script type="module" src="js/back-confirm.js"></script>
+  <script type="module">
+    import { requireApprovedUser } from './js/auth.js';
+
+    requireApprovedUser('login.html').then((profile) => {
+      if (!profile) return;
+      document.querySelector('[data-user-name]').textContent = profile.displayName || profile.username;
+      document.querySelector('[data-user-username]').textContent = '@' + profile.username;
+      document.querySelector('[data-user-rango]').textContent = profile.rango || 'Iniciado';
+      const fecha = profile.fechaIngreso?.toDate ? profile.fechaIngreso.toDate() : null;
+      if (profile.rol === 'administrador') {
+        const backLink = document.getElementById('admin-back-link');
+        if (backLink) backLink.style.display = 'block';
+      }
+
+      // "Continuar donde te quedaste": si el usuario ya vio alguna clase,
+      // apuntamos directo a esa clase en vez del genérico clase.html.
+      if (profile.ultimaClase && profile.ultimaClase.id) {
+        const { id, titulo, completada } = profile.ultimaClase;
+        const href = `clase.html?id=${id}`;
+
+        const sidebarLink = document.getElementById('link-continuar-clase');
+        if (sidebarLink) {
+          sidebarLink.href = href;
+          sidebarLink.textContent = completada ? `🔁 Repasar: ${titulo}` : `▶️ Continuar: ${titulo}`;
+        }
+
+        const card = document.getElementById('continuar-card');
+        const cardTitulo = document.getElementById('continuar-titulo');
+        if (card && cardTitulo) {
+          cardTitulo.textContent = titulo || 'Clase';
+          card.href = href;
+          card.style.display = 'block';
+        }
+      }
+    });
+  </script>
+
+  <script>
+  function togglePwd(id) {
+    const input = document.getElementById(id);
+    if (input) input.type = input.type === 'password' ? 'text' : 'password';
+  }
+  </script>
+
+  <script type="module">
+    import { auth } from './js/firebase-config.js';
+    import { updatePassword, reauthenticateWithCredential, EmailAuthProvider } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    const form = document.getElementById('pwd-form');
+    const msg  = document.getElementById('pwd-message');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'form-message';
+      const nueva = form.nueva.value;
+      const confirmar = form.confirmar.value;
+
+      if (nueva !== confirmar) {
+        msg.textContent = '❌ Las contraseñas no coinciden.';
+        msg.className = 'form-message show form-message--error';
+        return;
+      }
+
+      const user = auth.currentUser;
+      if (!user) {
+        msg.textContent = '❌ No hay sesión activa.';
+        msg.className = 'form-message show form-message--error';
+        return;
+      }
+
+      try {
+        const actual = prompt('Ingresa tu contraseña actual para confirmar:');
+        if (!actual) return;
+        const credential = EmailAuthProvider.credential(user.email, actual);
+        await reauthenticateWithCredential(user, credential);
+        await updatePassword(user, nueva);
+        msg.textContent = '✅ Contraseña cambiada correctamente.';
+        msg.className = 'form-message show form-message--success';
+        form.reset();
+      } catch (err) {
+        if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+          msg.textContent = '❌ Contraseña actual incorrecta.';
+        } else {
+          msg.textContent = '❌ ' + (err.message || 'Error al cambiar contraseña.');
+        }
+        msg.className = 'form-message show form-message--error';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, orderBy, query, where, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const grid = document.getElementById('noticias-recientes');
+    const CATEGORIAS = {
+      clase:      { label: 'Clase',          color: 'var(--color-accent-fg)' },
+      evento:     { label: 'Evento',         color: 'var(--color-attention-fg)' },
+      anuncio:    { label: 'Anuncio',        color: 'var(--color-done-fg)' },
+      importante: { label: '⚠️ Importante', color: 'var(--color-danger-fg)' },
+    };
+
+    try {
+      const q = query(collection(db, 'noticias'), where('publicado', '==', true), orderBy('fecha', 'desc'), limit(3));
+      const snap = await getDocs(q);
+      if (snap.empty) {
+        grid.innerHTML = '<p class="section-subtitle">No hay noticias aún.</p>';
+      } else {
+        grid.innerHTML = snap.docs.map(d => {
+          const n = d.data();
+          const cat = CATEGORIAS[n.categoria] || { label: n.categoria, color: 'var(--text-muted)' };
+          const fecha = n.fecha?.toDate ? n.fecha.toDate().toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' }) : '';
+          return `<div class="card" style="margin-bottom:0.75rem">
+            <div style="display:flex;gap:0.5rem;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap">
+              <span class="badge" style="color:${cat.color};border-color:${cat.color};background:transparent">${cat.label}</span>
+              <span style="color:var(--text-muted);font-size:0.75rem">${fecha}</span>
+            </div>
+            <h3 style="margin:0 0 0.25rem;font-size:0.9rem">${n.titulo}</h3>
+            <p style="margin:0;font-size:0.8125rem;color:var(--text-soft)">${n.contenido.substring(0,120)}${n.contenido.length > 120 ? '…' : ''}</p>
+          </div>`;
+        }).join('');
+      }
+    } catch(e) {
+      grid.innerHTML = '<p class="section-subtitle">No se pudieron cargar las noticias.</p>';
+    }
+  </script>
+
+  <script type="module">
+    import { db, auth } from './js/firebase-config.js';
+    import { collection, getDocs, query, where, doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+
+      try {
+        const snap = await getDocs(query(collection(db, 'cursos_aprobados'), where('uid', '==', user.uid)));
+        const el = document.getElementById('mis-cursos-logros');
+        if (snap.empty) {
+          el.innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">Sin cursos aprobados aún</p>';
+        } else {
+          const items = await Promise.all(snap.docs.map(async d => {
+            const data = d.data();
+            try {
+              const cSnap = await getDoc(doc(db, 'courses', data.cursoId));
+              const titulo = cSnap.exists() ? cSnap.data().titulo : 'Curso';
+              return `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+                <span style="color:var(--text)">${titulo.substring(0,30)}${titulo.length>30?'…':''}</span>
+                <span style="color:var(--gold);font-weight:600">${data.puntuacion || '—'}/10</span>
+              </div>`;
+            } catch(e) { return ''; }
+          }));
+          el.innerHTML = items.join('');
+        }
+      } catch(e) {
+        document.getElementById('mis-cursos-logros').innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">—</p>';
+      }
+
+      try {
+        const snap = await getDocs(query(collection(db, 'proyectos'), where('uid', '==', user.uid)));
+        const el = document.getElementById('mis-proyectos-logros');
+        if (snap.empty) {
+          el.innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">Sin proyectos aprobados aún</p>';
+        } else {
+          el.innerHTML = snap.docs.map(d => {
+            const p = d.data();
+            return `<div style="display:flex;justify-content:space-between;padding:0.3rem 0;border-bottom:1px solid var(--border);font-size:0.82rem">
+              <span style="color:var(--text)">${(p.nombre||'—').substring(0,30)}</span>
+              <span style="color:var(--gold);font-weight:600">${p.puntuacion || '—'}/10</span>
+            </div>`;
+          }).join('');
+        }
+      } catch(e) {
+        document.getElementById('mis-proyectos-logros').innerHTML = '<p style="color:var(--text-muted);font-size:0.82rem">—</p>';
+      }
+    });
+  </script>
+
+  <script type="module">
+    import { db, auth } from './js/firebase-config.js';
+    import { collection, getDocs, query, where, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    const estadoColor = { pendiente: 'var(--color-attention-fg)', aprobado: 'var(--color-success-fg)', rechazado: 'var(--color-danger-fg)' };
+    const estadoIcon  = { pendiente: '⏳', aprobado: '✅', rechazado: '❌' };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) return;
+
+      try {
+        const snap = await getDocs(query(
+          collection(db, 'quiz_submissions'),
+          where('uid', '==', user.uid),
+          orderBy('fechaEnvio', 'desc')
+        ));
+        const el = document.getElementById('mis-quizzes-lista');
+        if (snap.empty) {
+          el.innerHTML = '<p class="section-subtitle">No enviaste ningún quiz todavía. <a href="cursos.html">Ver cursos →</a></p>';
+        } else {
+          el.innerHTML = snap.docs.map(d => {
+            const s = d.data();
+            const color = estadoColor[s.estado] || 'var(--text-muted)';
+            const icon  = estadoIcon[s.estado]  || '?';
+            const fecha = s.fechaEnvio?.toDate ? s.fechaEnvio.toDate().toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' }) : '—';
+            return `<div class="card" style="margin-bottom:0.65rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem">
+              <div style="flex:1;min-width:180px">
+                <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--text)">${s.cursoTitulo || s.cursoId}</p>
+                <p style="margin:0.2rem 0 0;color:var(--text-muted);font-size:0.75rem">${fecha}</p>
+                ${s.feedback && s.estado !== 'pendiente' ? `<p style="margin:0.35rem 0 0;color:var(--text-soft);font-size:0.78rem;font-style:italic">"${s.feedback}"</p>` : ''}
+              </div>
+              <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.25rem">
+                <span style="color:${color};font-weight:600;font-size:0.875rem">${icon} ${s.estado}</span>
+                ${s.estado === 'aprobado' ? `<span style="color:var(--gold);font-size:0.78rem;font-weight:600">+${s.puntos} pts</span>` : ''}
+                ${s.estado !== 'rechazado' ? '' : `<a href="clase.html?id=${s.cursoId}" class="btn btn--small btn--outline" style="font-size:0.72rem">Reintentar →</a>`}
+              </div>
+            </div>`;
+          }).join('');
+        }
+      } catch(e) {
+        const el = document.getElementById('mis-quizzes-lista');
+        if (el) el.innerHTML = '<p class="section-subtitle" style="color:var(--color-danger-fg)">Error al cargar quizzes.</p>';
+      }
+
+      try {
+        const allUsersSnap = await getDocs(query(collection(db, 'users'), where('estado', '==', 'aprobado')));
+        const allUsers = allUsersSnap.docs.map(d => ({ uid: d.id, puntos: d.data().puntos || 0 }));
+        allUsers.sort((a, b) => b.puntos - a.puntos);
+
+        const myPos = allUsers.findIndex(u => u.uid === user.uid) + 1;
+        const myPts = allUsers.find(u => u.uid === user.uid)?.puntos || 0;
+
+        const puntosEl = document.querySelector('[data-user-puntos]');
+        const rankEl   = document.querySelector('[data-user-ranking]');
+        if (puntosEl) puntosEl.textContent = myPts;
+        if (rankEl) rankEl.textContent = myPos > 0 ? '#' + myPos : '—';
+      } catch(e) {}
+    });
+  </script>
+
+  <script type="module">
+    import { db, auth } from './js/firebase-config.js';
+    import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+
+    const overlay  = document.getElementById('ranking-overlay');
+    const lista    = document.getElementById('ranking-lista');
+    const closeBtn = document.getElementById('ranking-close');
+    const tabBtn   = document.getElementById('tab-ranking-btn');
+    const sideLink = document.getElementById('sidebar-ranking-link');
+
+    let loaded = false;
+
+    async function loadRanking() {
+      if (loaded) return;
+      loaded = true;
+      lista.innerHTML = '<p class="section-subtitle">Cargando…</p>';
+
+      const meUser = auth.currentUser;
+      try {
+        const snap = await getDocs(query(collection(db, 'users'), where('estado', '==', 'aprobado')));
+        const users = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        users.sort((a, b) => (b.puntos || 0) - (a.puntos || 0));
+
+        const TOPES = [
+          { min: 0,    label: 'Bronce',   color: '#cd7f32' },
+          { min: 100,  label: 'Plata',    color: '#c0c0c0' },
+          { min: 250,  label: 'Oro',      color: '#e3b341' },
+          { min: 500,  label: 'Platino',  color: '#1c3f73' },
+          { min: 1000, label: 'Diamante', color: '#a371f7' },
+        ];
+        function getTope(pts) {
+          let t = TOPES[0];
+          for (const tp of TOPES) { if (pts >= tp.min) t = tp; }
+          return t;
+        }
+
+        const medalIcons = ['🥇', '🥈', '🥉'];
+
+        lista.innerHTML = users.map((u, i) => {
+          const pos  = i + 1;
+          const pts  = u.puntos || 0;
+          const tope = getTope(pts);
+          const esYo = meUser && u.uid === meUser.uid;
+          const medal = pos <= 3
+            ? medalIcons[pos - 1]
+            : `<span style="font-size:0.85rem;font-weight:600;color:var(--text-muted)">#${pos}</span>`;
+
+          return `<div class="card" style="margin-bottom:0.5rem;display:flex;align-items:center;gap:0.75rem;${esYo ? 'border-color:rgba(198,169,101,0.4);background:rgba(198,169,101,0.05)' : ''}">
+            <div style="width:32px;text-align:center;flex-shrink:0;font-size:1.1rem">${medal}</div>
+            <div style="flex:1;min-width:0">
+              <p style="margin:0;font-weight:600;font-size:0.9rem;color:${esYo ? 'var(--color-accent-fg)' : 'var(--text)'};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">
+                @${u.username || '—'}${esYo ? ' <span class="badge badge--info" style="font-size:0.65rem;margin-left:4px">Tú</span>' : ''}
+              </p>
+              <p style="margin:0.1rem 0 0;font-size:0.72rem;color:${tope.color};font-weight:500">${tope.label}</p>
+            </div>
+            <div style="text-align:right;flex-shrink:0">
+              <p style="margin:0;font-weight:700;font-size:1rem;color:var(--gold)">${pts}</p>
+              <p style="margin:0;font-size:0.7rem;color:var(--text-muted)">pts</p>
+            </div>
+          </div>`;
+        }).join('') || '<p class="section-subtitle">No hay miembros aún.</p>';
+      } catch(e) {
+        lista.innerHTML = '<p class="section-subtitle" style="color:var(--color-danger-fg)">No se pudo cargar el ranking.</p>';
+      }
+    }
+
+    function openRanking(e) {
+      e && e.preventDefault();
+      overlay.style.display = 'block';
+      document.body.style.overflow = 'hidden';
+      loadRanking();
+    }
+    function closeRanking() {
+      overlay.style.display = 'none';
+      document.body.style.overflow = '';
+    }
+
+    tabBtn?.addEventListener('click', openRanking);
+    sideLink?.addEventListener('click', openRanking);
+    closeBtn?.addEventListener('click', closeRanking);
+    overlay?.addEventListener('click', (e) => { if (e.target === overlay) closeRanking(); });
+    if (window.location.hash === '#ranking') openRanking();
+  </script>
+  <a href="ayuda.html" class="help-fab" aria-label="Ayuda: cómo usar la Academia Indrhack" title="¿Necesitás ayuda? Tocá acá">?</a>
+  <script src="js/theme.js"></script>
+</body>
+</html>

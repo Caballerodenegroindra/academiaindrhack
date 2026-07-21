@@ -1,0 +1,2367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>try{document.documentElement.setAttribute("data-theme", localStorage.getItem("indrhack-theme")||"dark");}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel administrador — Academia Indrhack</title>
+  <meta name="description" content="Panel de administración de Academia Indrhack." />
+  <link rel="icon" type="image/png" href="assets/img/logo-indrhack.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo-indrhack.png" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <style>
+    /* ── PRESENCIA ── */
+    /* Mobile-first: tarjeta de 2 líneas (evita que "Última conexión"
+       se corte fuera de la pantalla). En pantallas anchas pasa a fila. */
+    .presence-row {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      grid-template-areas:
+        "dot user   status"
+        "dot phone  lastseen"
+        "dot rank   rank";
+      align-items: center;
+      column-gap: 0.6rem;
+      row-gap: 0.2rem;
+      padding: 0.65rem 0.9rem;
+      border-bottom: 1px solid var(--border-muted);
+      transition: background 0.15s;
+    }
+    .presence-row:last-child { border-bottom: none; }
+    .presence-row:hover { background: var(--bg-elevated); }
+
+    .presence-dot {
+      grid-area: dot;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      align-self: center;
+    }
+    .presence-dot--online  { background: #3f8f5f; box-shadow: 0 0 6px #3f8f5f66; }
+    .presence-dot--recent  { background: #c6a965; box-shadow: 0 0 6px #c6a96555; }
+    .presence-dot--offline { background: #333; }
+
+    .presence-username {
+      grid-area: user;
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .presence-phone {
+      grid-area: phone;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .presence-status-text {
+      grid-area: status;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .presence-status-text.online  { color: #3f8f5f; }
+    .presence-status-text.recent  { color: #c6a965; }
+
+    .presence-lastseen {
+      grid-area: lastseen;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+    .presence-lastseen::before {
+      content: "Últ. vez: ";
+      color: var(--text-muted);
+    }
+    .presence-rank {
+      grid-area: rank;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .presence-table {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .presence-table-header { display: none; }
+
+    /* Desktop / tablet: vuelve a fila horizontal de una sola línea */
+    @media (min-width: 720px) {
+      .presence-table-header {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.6rem 1rem;
+        background: var(--bg-elevated);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: var(--text-muted);
+      }
+      .presence-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+      }
+      .presence-username { min-width: 120px; flex: none; }
+      .presence-phone { min-width: 110px; flex: none; }
+      .presence-rank { min-width: 70px; }
+      .presence-status-text { flex: 1; text-align: left; }
+      .presence-lastseen { min-width: 140px; }
+      .presence-lastseen::before { content: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <header class="navbar">
+    <a href="index.html" class="navbar__brand"><img src="assets/img/logo-indrhack.png" alt="Academia Indrhack" style="height:36px;width:36px;object-fit:contain;border-radius:50%"> ACADEMIA INDRHACK</a>
+    <nav class="navbar__links">
+      <a href="index.html" title="Ir a la página principal">Inicio</a>
+      <a href="cursos.html" title="Ver todos los cursos disponibles">Cursos</a>
+      <a href="chat.html" title="Chatear con la comunidad">Chat</a>
+      <a href="ia-asistente.html" title="Hablar con el asistente de inteligencia artificial">IA</a>
+      <a href="redes.html" title="Ver nuestras redes sociales">Redes</a>
+      <a href="configuracion.html" title="Configurar tu cuenta">Configuración</a>
+      <a href="panel-usuario.html">Vista Usuario</a>
+            <a href="ayuda.html" title="Guía de uso: cómo funciona la Academia">Ayuda</a>
+      <a href="clases-termux.html" title="Comandos de Termux">Termux</a>
+      <a href="notificaciones.html" title="Ver tus notificaciones">Notificaciones</a>
+      <div class="navbar__session" data-session-slot></div>
+    </nav>
+    <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro/oscuro">
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <button class="navbar__toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav class="tabbar" aria-label="Navegación admin">
+    <div class="tabbar__inner">
+      <a href="#resumen" class="tabbar__item active" data-tab="resumen"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/></svg></span>Resumen</a>
+      <a href="#solicitudes" class="tabbar__item" data-tab="solicitudes"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11L2 12v6a2 2 0 002 2h16a2 2 0 002-2v-6l-3.45-6.89A2 2 0 0016.76 4H7.24a2 2 0 00-1.79 1.11z"/></svg></span>Solicitudes</a>
+      <a href="#miembros" class="tabbar__item" data-tab="miembros"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></span>Miembros</a>
+      <a href="#presencia" class="tabbar__item" data-tab="presencia"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>Presencia</a>
+      <a href="#cursos" class="tabbar__item" data-tab="cursos"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>Cursos</a>
+      <button class="tabbar__item" id="admin-more-btn"><span class="tabbar__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>Más</button>
+    </div>
+  </nav>
+
+  <!-- Admin "Más" mini-menu -->
+  <div id="admin-more-menu" style="display:none;position:fixed;bottom:calc(var(--tabbar-h) + 8px);left:50%;transform:translateX(-50%);background:var(--color-canvas-subtle);border:1px solid var(--color-border-default);border-radius:12px;padding:0.5rem;z-index:300;min-width:200px;box-shadow:0 -8px 32px rgba(0,0,0,0.6)">
+    <a href="chat.html" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">💬 Chat</a>
+    <a href="ia-asistente.html" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">🤖 Asistente IA</a>
+    <a href="panel-usuario.html" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">🔁 Vista Usuario</a>
+    <a href="#noticias" data-tab="noticias" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">📰 Noticias</a>
+    <a href="#quizzes" data-tab="quizzes" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">🧠 Quizzes <span id="more-quiz-badge" style="display:none;background:#c6a965;color:#000;border-radius:999px;font-size:0.65rem;font-weight:800;padding:1px 6px;margin-left:auto"></span></a>
+    <a href="#proyectos" data-tab="proyectos" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">🏆 Proyectos</a>
+    <a href="#clases-vivo" data-tab="clases-vivo" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">📡 Clases en vivo</a>
+    <a href="#configuracion" data-tab="configuracion" class="admin-more-item" style="display:flex;align-items:center;gap:0.75rem;padding:0.6rem 0.75rem;border-radius:8px;color:var(--text);font-size:0.88rem;font-weight:500">⚙️ Configuración</a>
+  </div>
+
+  <main class="dashboard">
+
+    <aside class="sidebar">
+      <p class="sidebar__title">Administrador</p>
+      <nav class="sidebar__links">
+        <a href="#resumen" class="active" data-tab="resumen">📊 Resumen</a>
+        <a href="#solicitudes" data-tab="solicitudes">📥 Solicitudes</a>
+        <a href="#miembros" data-tab="miembros">👥 Miembros</a>
+        <a href="#presencia" data-tab="presencia">🟢 Presencia</a>
+        <a href="#cursos" data-tab="cursos">📚 Cursos</a>
+        <a href="#noticias" data-tab="noticias">📰 Noticias</a>
+        <a href="#quizzes" data-tab="quizzes">🧠 Quizzes <span id="sidebar-quiz-badge" style="display:none;background:#c6a965;color:#000;border-radius:999px;font-size:0.65rem;font-weight:800;padding:1px 6px;margin-left:4px;vertical-align:middle"></span></a>
+        <a href="#proyectos" data-tab="proyectos">🏆 Proyectos</a>
+        <a href="#clases-vivo" data-tab="clases-vivo">📡 Clases en vivo</a>
+        <a href="#configuracion" data-tab="configuracion">⚙️ Config</a>
+      </nav>
+      <div style="margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--border)">
+        <a href="chat.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center">💬 Chat</a>
+        <a href="ia-asistente.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center;margin-top:0.5rem">🤖 Asistente IA</a>
+        <a href="panel-usuario.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center;margin-top:0.5rem">🔁 Vista Usuario</a>
+        <a href="ficha.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center;margin-top:0.5rem">🪪 Mi Ficha</a>
+        <a href="titulos.html" class="btn btn--outline btn--small" style="width:100%;justify-content:center;margin-top:0.5rem">🎓 Mis Títulos</a>
+      </div>
+    </aside>
+
+    <section class="panel-content">
+
+      <!-- RESUMEN -->
+      <div class="tab-section" id="resumen">
+        <div class="panel-header">
+          <div>
+            <h1 class="section-title">Resumen <span class="accent">Admin</span></h1>
+            <p class="section-subtitle">Vista general de Academia Indrhack.</p>
+          </div>
+          <span class="badge badge--aprobado">Administrador</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="stat-card__value" data-stat="usuarios">—</div>
+            <div class="stat-card__label">Usuarios registrados</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value" data-stat="aprobados">—</div>
+            <div class="stat-card__label">Miembros activos</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value" data-stat="solicitudes">—</div>
+            <div class="stat-card__label">Solicitudes pendientes</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card__value" data-stat="cursos">—</div>
+            <div class="stat-card__label">Cursos publicados</div>
+          </div>
+          <div class="stat-card" style="border-color:#3f8f5f44">
+            <div class="stat-card__value" data-stat="en-grupo" style="color:#3f8f5f">—</div>
+            <div class="stat-card__label">✅ En WhatsApp</div>
+          </div>
+          <div class="stat-card" style="border-color:#b3382c44">
+            <div class="stat-card__value" data-stat="fuera-grupo" style="color:#b3382c">—</div>
+            <div class="stat-card__label">❌ Fuera de WhatsApp</div>
+          </div>
+          <div class="stat-card" style="border-color:#c6a96544;cursor:pointer" onclick="document.querySelector('[data-tab=\'quizzes\']').click()">
+            <div class="stat-card__value" data-stat="quizzes-pendientes" style="color:#c6a965">—</div>
+            <div class="stat-card__label">⏳ Quizzes pendientes</div>
+          </div>
+        </div>
+
+        <!-- RANKING -->
+        <h2 class="section-title" style="margin-top:2rem">🏅 Ranking de <span class="accent">Puntos</span></h2>
+        <p class="section-subtitle" style="margin-bottom:1rem">Posición de todos los miembros según puntos acumulados por quizzes aprobados.</p>
+        <div id="admin-ranking-lista">
+          <p class="section-subtitle">Cargando ranking…</p>
+        </div>
+      </div>
+
+      <!-- SOLICITUDES -->
+      <div class="tab-section hidden" id="solicitudes">
+        <div class="panel-header">
+          <h1 class="section-title">Solicitudes</h1>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Usuario</th>
+                <th>Número</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody data-requests-body>
+              <tr><td colspan="6">Cargando solicitudes…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MIEMBROS -->
+      <div class="tab-section hidden" id="miembros">
+        <div class="panel-header">
+          <h1 class="section-title">Miembros</h1>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem;align-items:center">
+          <input type="search" placeholder="Buscar por usuario o teléfono…" class="field" style="flex:1;min-width:180px" data-member-search />
+          <select data-member-sort class="field" style="min-width:160px;padding:0.5rem">
+            <option value="nuevo">Más nuevos primero</option>
+            <option value="viejo">Más viejos primero</option>
+            <option value="rango-asc">Menor rango primero</option>
+            <option value="rango-desc">Mayor rango primero</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button class="btn btn--small btn--outline" data-wa-filter="todos" style="border-color:var(--border);color:var(--text-muted)">👥 Todos <span data-wa-count="todos"></span></button>
+          <button class="btn btn--small btn--outline" data-wa-filter="en" style="border-color:#3f8f5f;color:#3f8f5f">✅ En WhatsApp <span data-wa-count="en"></span></button>
+          <button class="btn btn--small btn--outline" data-wa-filter="fuera" style="border-color:#b3382c;color:#b3382c">❌ Fuera <span data-wa-count="fuera"></span></button>
+        </div>
+        <div data-members-body style="margin-top:1rem">
+          <p class="section-subtitle">Cargando miembros…</p>
+        </div>
+      </div>
+
+      <!-- PRESENCIA -->
+      <div class="tab-section hidden" id="presencia">
+        <div class="panel-header">
+          <div>
+            <h1 class="section-title">Presencia <span class="accent">Online</span></h1>
+            <p class="section-subtitle">Estado de conexión de todos los miembros en tiempo real.</p>
+          </div>
+          <button class="btn btn--small btn--outline" id="presencia-refresh-btn">↻ Actualizar</button>
+        </div>
+
+        <!-- Filtros presencia -->
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;align-items:center">
+          <button class="btn btn--small btn--primary" data-pf="todos">👥 Todos <span id="pf-count-todos"></span></button>
+          <button class="btn btn--small btn--outline" data-pf="online" style="border-color:#3f8f5f;color:#3f8f5f">🟢 En línea <span id="pf-count-online"></span></button>
+          <button class="btn btn--small btn--outline" data-pf="reciente" style="border-color:#c6a965;color:#c6a965">🕐 Reciente <span id="pf-count-reciente"></span></button>
+          <button class="btn btn--small btn--outline" data-pf="offline" style="border-color:var(--border);color:var(--text-muted)">⚫ Sin actividad <span id="pf-count-offline"></span></button>
+          <input type="search" id="presencia-search" placeholder="Buscar usuario…" style="flex:1;min-width:160px;background:var(--color-canvas-inset);border:1px solid var(--border);border-radius:8px;padding:0.45rem 0.75rem;color:var(--text);font-size:0.85rem;font-family:inherit" />
+        </div>
+
+        <!-- Última actualización -->
+        <p id="presencia-updated" style="font-size:0.75rem;color:var(--text-muted);margin-bottom:0.75rem"></p>
+
+        <!-- Lista -->
+        <div id="presencia-body">
+          <p class="section-subtitle">Cargando presencia…</p>
+        </div>
+      </div>
+
+      <!-- CURSOS -->
+      <div class="tab-section hidden" id="cursos">
+        <div class="panel-header">
+          <h1 class="section-title">Cursos</h1>
+          <button class="btn btn--primary btn--small" data-new-course>Crear curso</button>
+        </div>
+        <div class="field" style="margin-bottom:1rem;max-width:420px">
+          <label>Buscar clase</label>
+          <input type="text" id="curso-buscar-clase" placeholder="Título, carpeta o nivel..." />
+        </div>
+        <div class="card-grid" data-courses-grid>
+          <p class="section-subtitle">Cargando cursos…</p>
+        </div>
+      </div>
+
+      <!-- CONFIGURACIÓN -->
+      <div class="tab-section hidden" id="configuracion">
+        <div class="panel-header">
+          <h1 class="section-title">Configuración</h1>
+        </div>
+        <div class="card-grid">
+          <div class="card">
+            <h3>Logo</h3>
+            <p class="section-subtitle">Sube una nueva imagen para el logo de la academia.</p>
+            <button class="btn btn--outline btn--small">Cambiar logo</button>
+          </div>
+          <div class="card">
+            <h3>Textos</h3>
+            <p class="section-subtitle">Edita el subtítulo y el lema mostrados en la pantalla de inicio.</p>
+            <button class="btn btn--outline btn--small">Editar textos</button>
+          </div>
+          <div class="card">
+            <h3>Enlaces</h3>
+            <p class="section-subtitle">Configura los enlaces de redes sociales y descargas de cursos.</p>
+            <button class="btn btn--outline btn--small">Editar enlaces</button>
+          </div>
+          <div class="card">
+            <h3>Apariencia</h3>
+            <p class="section-subtitle">Ajusta colores, tipografías y animaciones del sitio.</p>
+            <button class="btn btn--outline btn--small">Editar apariencia</button>
+          </div>
+        </div>
+      </div>
+
+
+      <div class="tab-section hidden" id="noticias">
+        <div class="panel-header">
+          <h1 class="section-title">Noticias</h1>
+          <button class="btn btn--primary btn--small" id="btn-nueva-noticia">+ Nueva noticia</button>
+        </div>
+        <div id="noticias-admin-grid">
+          <p class="section-subtitle">Cargando...</p>
+        </div>
+      </div>
+
+      <div class="tab-section hidden" id="quizzes">
+        <div class="panel-header">
+          <div>
+            <h1 class="section-title">Quizzes <span class="accent">📋</span></h1>
+            <p class="section-subtitle">Revisá las respuestas enviadas por los miembros y aprobá o rechazá.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button class="btn btn--small btn--primary" data-qfilter="pendiente">⏳ Pendientes <span id="q-count-pendiente" style="background:#ffffff22;padding:1px 7px;border-radius:10px;font-size:0.72rem;margin-left:4px">—</span></button>
+          <button class="btn btn--small btn--outline" data-qfilter="aprobado">✅ Aprobados</button>
+          <button class="btn btn--small btn--outline" data-qfilter="rechazado">❌ Rechazados</button>
+          <button class="btn btn--small btn--outline" data-qfilter="todos">👁 Todos</button>
+        </div>
+        <div id="quiz-submissions-list">
+          <p class="section-subtitle">Seleccioná un filtro para ver las respuestas enviadas…</p>
+        </div>
+      </div>
+
+      <div id="quiz-review-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:2rem 1rem">
+        <div class="card" style="width:100%;max-width:650px;margin:auto;position:relative">
+          <button id="quiz-modal-close" style="position:absolute;top:1rem;right:1rem;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1.5rem">✕</button>
+          <div id="quiz-modal-content"></div>
+        </div>
+      </div>
+
+      <div class="tab-section hidden" id="proyectos">
+        <div class="panel-header">
+          <h1 class="section-title">Proyectos</h1>
+          <button class="btn btn--primary btn--small" id="btn-nuevo-proyecto">+ Nuevo proyecto</button>
+        </div>
+        <p class="section-subtitle">Crea el catálogo de proyectos. Luego asígnalos a los miembros desde el botón 🏆 Logros en cada miembro.</p>
+        <div id="proyectos-admin-grid">
+          <p class="section-subtitle">Toca la pestaña para cargar...</p>
+        </div>
+      </div>
+
+      <!-- CLASES EN VIVO -->
+      <div class="tab-section hidden" id="clases-vivo">
+        <div class="panel-header">
+          <div>
+            <h1 class="section-title">Clases en vivo</h1>
+            <p class="section-subtitle" style="margin:0">Programá, iniciá y cerrá las clases en vivo del chat. Para armar los pasos, usá "+ Nueva clase en vivo" dentro de chat.html; acá administrás el ciclo de vida.</p>
+          </div>
+          <a href="chat.html" class="btn btn--primary btn--small">💬 Ir al chat</a>
+        </div>
+        <div id="clases-vivo-grid" style="display:flex;flex-direction:column;gap:0.75rem;margin-top:1rem">
+          <p class="section-subtitle">Cargando clases en vivo…</p>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+
+  <!-- MODAL MIEMBROS DEL PROYECTO -->
+  <div id="proyecto-miembros-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem">
+    <div class="card" style="width:100%;max-width:580px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <h2 class="section-title" style="margin:0;font-size:1rem">🏆 Miembros del proyecto</h2>
+        <button onclick="document.getElementById('proyecto-miembros-modal').style.display='none'" class="btn btn--small btn--danger">✕</button>
+      </div>
+      <p id="proyecto-miembros-titulo" style="color:var(--primary);font-weight:600;margin-bottom:0.5rem;font-size:0.9rem"></p>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-bottom:0.75rem">Marca los miembros que completaron este proyecto y asigna una puntuación del 1 al 10. Aparecerá en su ficha como logro.</p>
+      <div class="field" style="margin-bottom:1rem">
+        <label>Instructor / Responsable del proyecto</label>
+        <input type="text" id="proyecto-instructor-select" list="proyecto-instructor-list" placeholder="Ej: Indrhack" />
+        <datalist id="proyecto-instructor-list"></datalist>
+      </div>
+      <div class="field" style="margin-bottom:0.75rem">
+        <label>Buscar miembro</label>
+        <input type="text" id="proyecto-buscar-miembro" placeholder="Nombre de usuario o teléfono..." />
+      </div>
+      <div id="proyecto-miembros-lista">Cargando...</div>
+      <button onclick="guardarMiembrosProyecto()" class="btn btn--primary" style="width:100%;margin-top:1rem">Guardar logros</button>
+    </div>
+  </div>
+
+  <!-- MODAL PROYECTO -->
+  <div id="proyecto-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;align-items:center;justify-content:center;">
+    <div class="card" style="width:92%;max-width:480px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 class="section-title" style="margin:0;font-size:1.1rem">Nuevo proyecto</h2>
+        <button id="proyecto-modal-close" class="btn btn--small btn--danger">✕</button>
+      </div>
+      <form id="proyecto-form">
+        <div class="field"><label>Nombre del proyecto</label><input type="text" name="nombre" required placeholder="Ej: Crear número virtual" /></div>
+        <div class="field"><label>Descripción</label><textarea name="descripcion" rows="3" placeholder="¿En qué consistió el proyecto?"></textarea></div>
+        <button type="submit" class="btn btn--primary" style="width:100%;margin-top:0.5rem">Crear proyecto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL NOTICIA -->
+  <div id="noticia-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;align-items:center;justify-content:center;">
+    <div class="card" style="width:92%;max-width:520px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 id="noticia-modal-title" class="section-title" style="margin:0;font-size:1.1rem">Nueva noticia</h2>
+        <button id="noticia-modal-close" class="btn btn--small btn--danger">✕</button>
+      </div>
+      <form id="noticia-form">
+        <div class="field">
+          <label>Título</label>
+          <input type="text" name="titulo" required placeholder="Ej: Nueva clase de Linux este viernes" />
+        </div>
+        <div class="field">
+          <label>Categoría</label>
+          <select name="categoria">
+            <option value="anuncio">Anuncio</option>
+            <option value="clase">Clase</option>
+            <option value="evento">Evento</option>
+            <option value="importante">⚠️ Importante</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Contenido</label>
+          <textarea name="contenido" rows="5" required placeholder="Escribe el contenido de la noticia..."></textarea>
+        </div>
+        <div class="field">
+          <label>Enlace (opcional)</label>
+          <input type="url" name="enlace" placeholder="https://..." />
+        </div>
+        <div class="field" style="flex-direction:row;align-items:center;gap:0.5rem">
+          <input type="checkbox" name="publicado" id="noticia-publicado" checked />
+          <label for="noticia-publicado">Publicar inmediatamente</label>
+        </div>
+        <button type="submit" class="btn btn--primary" style="width:100%;margin-top:0.5rem">Guardar noticia</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL MIEMBROS DEL CURSO -->
+  <div id="curso-miembros-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem">
+    <div class="card" style="width:100%;max-width:580px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem">
+        <h2 class="section-title" style="margin:0;font-size:1rem">👥 Miembros del curso</h2>
+        <button onclick="document.getElementById('curso-miembros-modal').style.display='none'" class="btn btn--small btn--danger">✕</button>
+      </div>
+      <p id="curso-miembros-titulo" style="color:var(--primary);font-weight:600;margin-bottom:1rem;font-size:0.9rem"></p>
+      <p style="font-size:0.82rem;color:var(--text-soft);margin-bottom:0.75rem">Marca los miembros que aprobaron este curso y asigna una nota del 1 al 10.</p>
+      <div class="field" style="margin-bottom:1rem">
+        <label>Instructor / Maestro de esta clase</label>
+        <input type="text" id="curso-instructor-select" list="curso-instructor-list" placeholder="Ej: Indrhack" />
+        <datalist id="curso-instructor-list"></datalist>
+      </div>
+      <div class="field" style="margin-bottom:0.75rem">
+        <label>Buscar miembro</label>
+        <input type="text" id="curso-buscar-miembro" placeholder="Nombre de usuario o teléfono..." />
+      </div>
+      <div id="curso-miembros-lista">Cargando...</div>
+      <button onclick="guardarMiembrosCurso()" class="btn btn--primary" style="width:100%;margin-top:1rem">Guardar</button>
+    </div>
+  </div>
+
+  <!-- MODAL PROYECTO -->
+  <div id="proyecto-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:999;align-items:center;justify-content:center;">
+    <div class="card" style="width:92%;max-width:520px;max-height:90vh;overflow-y:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 class="section-title" style="margin:0;font-size:1.1rem">Nuevo proyecto</h2>
+        <button id="proyecto-modal-close" class="btn btn--small btn--danger">✕</button>
+      </div>
+      <form id="proyecto-form">
+        <div class="field"><label>Nombre del proyecto</label><input type="text" name="nombre" required placeholder="Ej: Crear número virtual" /></div>
+        <div class="field"><label>Descripción</label><textarea name="descripcion" rows="3" placeholder="¿En qué consistió el proyecto?"></textarea></div>
+        <button type="submit" class="btn btn--primary" style="width:100%;margin-top:0.5rem">Crear proyecto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL LOGROS -->
+  <div id="logros-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;align-items:flex-start;justify-content:center;overflow-y:auto;padding:1rem">
+    <div class="card" style="width:100%;max-width:560px;margin:auto">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 class="section-title" style="margin:0;font-size:1.1rem">🏆 Logros de <span id="logros-modal-para" style="color:var(--primary)"></span></h2>
+        <button onclick="document.getElementById('logros-modal').style.display='none'" class="btn btn--small btn--danger">✕</button>
+      </div>
+
+      <!-- Tabs dentro del modal -->
+      <div style="display:flex;gap:0.5rem;margin-bottom:1.25rem;border-bottom:1px solid var(--border);padding-bottom:0.75rem">
+        <button class="btn btn--small btn--primary" id="logros-tab-cursos" onclick="switchLogrosTab('cursos')">📚 Cursos</button>
+        <button class="btn btn--small btn--outline" id="logros-tab-proyectos" onclick="switchLogrosTab('proyectos')">📋 Proyectos</button>
+      </div>
+
+      <!-- Cursos tab -->
+      <div id="logros-seccion-cursos">
+        <p style="font-size:0.85rem;color:var(--text-soft);margin-bottom:0.75rem">Marca los cursos aprobados y asigna una puntuación del 1 al 10.</p>
+        <div id="logros-cursos-lista">Cargando...</div>
+        <button onclick="guardarLogros('cursos')" class="btn btn--primary" style="width:100%;margin-top:1rem">Guardar cursos</button>
+      </div>
+
+      <!-- Proyectos tab -->
+      <div id="logros-seccion-proyectos" style="display:none">
+        <p style="font-size:0.85rem;color:var(--text-soft);margin-bottom:0.75rem">Marca los proyectos en los que participó y asigna una puntuación del 1 al 10.</p>
+        <div id="logros-proyectos-lista">Cargando...</div>
+        <button onclick="guardarLogros('proyectos')" class="btn btn--primary" style="width:100%;margin-top:1rem">Guardar proyectos</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    ACADEMIA INDRHACK — Formación en Informática, Ciberseguridad y Hacking Ético
+  </footer>
+
+
+  <!-- MODAL CURSO -->
+  <div id="course-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:999;align-items:center;justify-content:center;">
+    <div class="card" style="width:90%;max-width:500px;max-height:90vh;overflow-y:auto;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+        <h2 id="modal-title" class="section-title" style="margin:0">Crear curso</h2>
+        <button id="modal-close" class="btn btn--small btn--danger">&#10005;</button>
+      </div>
+      <form id="course-form">
+        <div class="field"><label>Título</label><input type="text" name="titulo" placeholder="Ej: Clase 1 - Introducción a Linux" /></div>
+        <div class="field"><label>Carpeta / Categoría</label><input type="text" name="categoria" placeholder="Ej: Hacking Ético, Linux, WhatsApp..." /></div>
+        <div class="field"><label>Orden dentro de la carpeta</label><input type="number" name="orden" placeholder="1, 2, 3..." min="1" value="1" /></div>
+        <div class="field"><label>Nivel</label>
+          <select name="nivel">
+            <option value="Básico">Básico</option>
+            <option value="Intermedio">Intermedio</option>
+            <option value="Avanzado">Avanzado</option>
+          </select>
+        </div>
+        <div class="field"><label>Descripción / Contenido de la clase</label><textarea name="descripcion" rows="5" placeholder="Escribe el contenido completo de la clase aquí..."></textarea></div>
+        <div class="field"><label>Material (texto o URL)</label><input type="text" name="material" placeholder="Ej: PDF adjunto, link de drive..." /></div>
+        <div class="field"><label>Enlace de la clase (YouTube, Drive, etc.)</label><input type="text" name="enlace" placeholder="https://..." /></div>
+        <div class="field"><label>Enlace de descarga</label><input type="text" name="descarga" placeholder="https://..." /></div>
+
+        <!-- PREGUNTAS DEL QUIZ -->
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #222">
+          <p style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:var(--color-accent-fg);margin:0 0 0.75rem">🧠 PREGUNTAS DEL QUIZ (4)</p>
+          <div class="field"><label>Pregunta 1</label><input type="text" name="quiz_p1" placeholder="¿Cuál es el concepto principal de esta clase?" /></div>
+          <div class="field"><label>Pregunta 2</label><input type="text" name="quiz_p2" placeholder="¿Qué pasos seguirías para aplicar lo aprendido?" /></div>
+          <div class="field"><label>Pregunta 3</label><input type="text" name="quiz_p3" placeholder="¿Qué riesgos o precauciones debes tener en cuenta?" /></div>
+          <div class="field"><label>Pregunta 4</label><input type="text" name="quiz_p4" placeholder="¿Cómo explicarías este tema a alguien que no lo conoce?" /></div>
+        </div>
+
+        <!-- COMANDOS TERMUX -->
+        <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid #0f1d38">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.5rem">
+            <p style="font-size:0.8rem;font-weight:700;letter-spacing:0.08em;color:#3f8f5f;margin:0">💻 COMANDOS TERMUX</p>
+            <button type="button" id="btn-add-cmd" style="background:#0f1d38;border:1px solid #24365c;border-radius:6px;color:#3f8f5f;font-size:0.75rem;font-weight:600;padding:0.3rem 0.7rem;cursor:pointer">+ Agregar</button>
+          </div>
+          <p style="font-size:0.77rem;color:#5c6c8c;margin:0 0 0.75rem;line-height:1.5">Comandos que los miembros podrán copiar con un clic. Cada bloque tiene: etiqueta, descripción del comando y el comando en sí.</p>
+          <div id="termux-cmds-container"></div>
+        </div>
+
+        <div class="field" style="flex-direction:row;align-items:center;gap:0.5rem">
+          <input type="checkbox" name="publicado" id="publicado" checked />
+          <label for="publicado">Publicar inmediatamente</label>
+        </div>
+        <button type="submit" class="btn btn--primary" style="width:100%;margin-top:1rem">Guardar clase</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/particles.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/notif-widget.js"></script>
+  <script type="module" src="js/back-confirm.js"></script>
+  <script type="module">
+    import { requireAdmin, ESTADOS, ROLES } from './js/auth.js';
+    import {
+      fetchAllUsers,
+      fetchAllCourses,
+      approveUser,
+      rejectUser,
+      suspendUser,
+      deleteUserProfile,
+      formatFecha,
+    } from './js/admin.js';
+    import { db } from './js/firebase-config.js';
+    import { doc, updateDoc, addDoc, deleteDoc, collection, getDocs, onSnapshot, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { crearNotificacionMasiva, TIPOS_NOTIF } from './js/notificaciones.js';
+
+    /* --- Navegación entre pestañas --- */
+    const tabs = document.querySelectorAll('[data-tab]');
+    const sections = document.querySelectorAll('.tab-section');
+
+    function activateTab(name) {
+      tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
+      sections.forEach((s) => s.classList.toggle('hidden', s.id !== name));
+      window.scrollTo(0, 0);
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', (e) => {
+        e.preventDefault();
+        activateTab(tab.dataset.tab);
+      });
+    });
+
+    const initial = window.location.hash.replace('#', '') || 'resumen';
+    activateTab(initial);
+
+    /* --- Carga de datos protegida por rol administrador ---
+       Nota: cada bloque va en su propio try/catch para que un
+       error en una sección (por ej. cursos) NO impida que las
+       demás (presencia, miembros, etc.) se carguen igual. --- */
+    requireAdmin('index.html').then(async (admin) => {
+      if (!admin) return;
+
+      let users = [];
+      try {
+        users = await fetchAllUsers();
+        renderRequests(users.filter((u) => u.estado === ESTADOS.PENDIENTE));
+        renderMembers(users);
+      } catch (err) {
+        console.error('Error cargando usuarios:', err);
+      }
+
+      try {
+        const grid = document.querySelector('[data-courses-grid]');
+        if (grid) grid.innerHTML = '<p class="section-subtitle">Consultando Firestore (colección "courses")…</p>';
+
+        const snap = await getDocs(collection(db, 'courses'));
+        console.log('[DEBUG cursos] documentos crudos recibidos de Firestore:', snap.size);
+
+        const courses = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        console.log('[DEBUG cursos] courses mapeados:', courses);
+
+        renderStats(users, courses);
+        renderCourses(courses);
+
+        const buscarClaseBox = document.getElementById('curso-buscar-clase');
+        buscarClaseBox.addEventListener('input', () => {
+          renderCourses(courses, buscarClaseBox.value);
+        });
+      } catch (err) {
+        console.error('Error cargando cursos:', err);
+        const grid = document.querySelector('[data-courses-grid]');
+        if (grid) {
+          grid.innerHTML = `<p class="section-subtitle" style="color:#c9776d">
+            ❌ Error al cargar los cursos<br>
+            <b>Código:</b> ${err.code || '(sin código)'}<br>
+            <b>Mensaje:</b> ${err.message}<br>
+            <span style="font-size:0.75rem">Mandá esta info completa para poder ayudarte mejor.</span>
+          </p>`;
+        }
+      }
+
+      // Init presencia (carga en tiempo real cuando se activa la pestaña).
+      // Va fuera del try/catch de cursos para que SIEMPRE se active,
+      // incluso si la carga de cursos falló arriba.
+      try {
+        initPresenciaTab();
+      } catch (err) {
+        console.error('Error iniciando presencia:', err);
+      }
+    });
+
+    function badge(estado) {
+      const labels = {
+        [ESTADOS.PENDIENTE]: 'Pendiente',
+        [ESTADOS.APROBADO]: 'Aprobado',
+        [ESTADOS.SUSPENDIDO]: 'Suspendido',
+        [ESTADOS.RECHAZADO]: 'Rechazado',
+      };
+      return `<span class="badge badge--${estado}">${labels[estado] || estado}</span>`;
+    }
+
+    /* ══════════════════════════════════════════════════
+       PRESENCIA — Lista de miembros con estado online
+       ══════════════════════════════════════════════════ */
+    function initPresenciaTab() {
+      const body       = document.getElementById('presencia-body');
+      const updatedEl  = document.getElementById('presencia-updated');
+      const searchEl   = document.getElementById('presencia-search');
+      const refreshBtn = document.getElementById('presencia-refresh-btn');
+
+      let _allUsers    = [];
+      let _pfFilter    = 'todos';
+      let _unsubscribe = null;
+      let _loaded      = false;
+
+      // Cuándo se activa la pestaña por primera vez → suscribirse
+      const presenciaTab = document.querySelector('[data-tab="presencia"]');
+      if (presenciaTab) {
+        presenciaTab.addEventListener('click', () => {
+          if (!_loaded) startListener();
+        });
+      }
+
+      // Botón actualizar
+      if (refreshBtn) refreshBtn.addEventListener('click', () => {
+        body.innerHTML = '<p class="section-subtitle">Actualizando…</p>';
+        if (_unsubscribe) _unsubscribe();
+        _loaded = false;
+        startListener();
+      });
+
+      function startListener() {
+        _loaded = true;
+        const q = query(collection(db, 'users'));
+        _unsubscribe = onSnapshot(q, (snap) => {
+          _allUsers = snap.docs
+            .map(d => ({ uid: d.id, ...d.data() }))
+            .filter(u => u.estado === 'aprobado');
+          updatedEl.textContent = 'Actualizado: ' + new Date().toLocaleTimeString('es');
+          updateCounts();
+          paintPresencia();
+        }, (err) => {
+          body.innerHTML = '<p style="color:#c9776d">Error al cargar: ' + err.message + '</p>';
+        });
+      }
+
+      // Filtros
+      document.querySelectorAll('[data-pf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          _pfFilter = btn.dataset.pf;
+          document.querySelectorAll('[data-pf]').forEach(b => {
+            b.classList.remove('btn--primary');
+            b.classList.add('btn--outline');
+          });
+          btn.classList.add('btn--primary');
+          btn.classList.remove('btn--outline');
+          paintPresencia();
+        });
+      });
+
+      if (searchEl) searchEl.addEventListener('input', paintPresencia);
+
+      function getPresenceLevel(u) {
+        if (!u.lastSeen) return u.isOnline === true ? 'online' : 'offline';
+        const secs = u.lastSeen.seconds || 0;
+        const diffMin = (Date.now() / 1000 - secs) / 60;
+        // Si isOnline quedó "pegado" en true (la app se cerró sin avisar,
+        // común en móviles) pero ya pasaron varios minutos sin señal de
+        // vida (lastSeen viejo), no lo mostramos como en línea.
+        if (u.isOnline === true && diffMin <= 3) return 'online';
+        if (diffMin <= 15) return 'recent';
+        return 'offline';
+      }
+
+      function fmtLastSeen(u) {
+        if (!u.lastSeen) return u.isOnline ? 'Ahora mismo' : 'Nunca';
+        const date = new Date(u.lastSeen.seconds * 1000);
+        const now  = new Date();
+        const diffMs = now - date;
+        const diffMin = Math.floor(diffMs / 60000);
+        if (u.isOnline && diffMin <= 3) return 'Ahora mismo';
+        const diffH   = Math.floor(diffMin / 60);
+        const diffD   = Math.floor(diffH / 24);
+        if (diffMin < 1)  return 'Hace unos segundos';
+        if (diffMin < 60) return `Hace ${diffMin} min`;
+        if (diffH   < 24) return `Hace ${diffH}h`;
+        if (diffD   < 7)  return `Hace ${diffD} día${diffD !== 1 ? 's' : ''}`;
+        return date.toLocaleDateString('es', { day:'2-digit', month:'short', year:'numeric' });
+      }
+
+      function updateCounts() {
+        const online  = _allUsers.filter(u => getPresenceLevel(u) === 'online');
+        const recent  = _allUsers.filter(u => getPresenceLevel(u) === 'recent');
+        const offline = _allUsers.filter(u => getPresenceLevel(u) === 'offline');
+        const el = id => document.getElementById(id);
+        if (el('pf-count-todos'))    el('pf-count-todos').textContent    = '(' + _allUsers.length + ')';
+        if (el('pf-count-online'))   el('pf-count-online').textContent   = '(' + online.length + ')';
+        if (el('pf-count-reciente')) el('pf-count-reciente').textContent = '(' + recent.length + ')';
+        if (el('pf-count-offline'))  el('pf-count-offline').textContent  = '(' + offline.length + ')';
+      }
+
+      function paintPresencia() {
+        const term = (searchEl?.value || '').trim().toLowerCase();
+
+        let list = _allUsers;
+        if (_pfFilter === 'online')   list = list.filter(u => getPresenceLevel(u) === 'online');
+        if (_pfFilter === 'reciente') list = list.filter(u => getPresenceLevel(u) === 'recent');
+        if (_pfFilter === 'offline')  list = list.filter(u => getPresenceLevel(u) === 'offline');
+        if (term) list = list.filter(u =>
+          (u.username||'').toLowerCase().includes(term) ||
+          (u.displayName||'').toLowerCase().includes(term) ||
+          (u.rango||'').toLowerCase().includes(term) ||
+          (u.phone||'').toLowerCase().includes(term)
+        );
+
+        // Sort: online first, then recent, then offline; within each group sort by lastSeen desc
+        list = [...list].sort((a, b) => {
+          const order = { online: 0, recent: 1, offline: 2 };
+          const la = order[getPresenceLevel(a)], lb = order[getPresenceLevel(b)];
+          if (la !== lb) return la - lb;
+          return (b.lastSeen?.seconds || 0) - (a.lastSeen?.seconds || 0);
+        });
+
+        if (list.length === 0) {
+          body.innerHTML = '<p class="section-subtitle" style="padding:1rem">Sin resultados.</p>';
+          return;
+        }
+
+        const dotClass = { online: 'presence-dot--online', recent: 'presence-dot--recent', offline: 'presence-dot--offline' };
+        const statusLabel = { online: 'En línea', recent: 'Reciente', offline: 'Sin actividad' };
+        const statusClass = { online: 'online', recent: 'recent', offline: '' };
+
+        body.innerHTML = `
+          <div class="presence-table">
+            <div class="presence-table-header">
+              <span style="width:10px;flex-shrink:0"></span>
+              <span style="min-width:120px">Usuario</span>
+              <span style="min-width:110px">Teléfono</span>
+              <span style="min-width:70px">Rango</span>
+              <span style="flex:1">Estado</span>
+              <span style="min-width:140px;text-align:right">Última conexión</span>
+            </div>
+            ${list.map(u => {
+              const level = getPresenceLevel(u);
+              return `
+                <div class="presence-row">
+                  <span class="presence-dot ${dotClass[level]}"></span>
+                  <span class="presence-username">${u.username || u.displayName || u.uid}</span>
+                  <span class="presence-phone">${u.phone || '—'}</span>
+                  <span class="presence-rank">${u.rango || 'Recluta'}</span>
+                  <span class="presence-status-text ${statusClass[level]}">${statusLabel[level]}</span>
+                  <span class="presence-lastseen">${fmtLastSeen(u)}</span>
+                </div>`;
+            }).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function renderStats(users, courses) {
+      document.querySelector('[data-stat="usuarios"]').textContent = users.length;
+      document.querySelector('[data-stat="solicitudes"]').textContent =
+        users.filter((u) => u.estado === ESTADOS.PENDIENTE).length;
+      document.querySelector('[data-stat="aprobados"]').textContent =
+        users.filter((u) => u.estado === ESTADOS.APROBADO).length;
+      const cursosEl = document.querySelector('[data-stat="cursos"]');
+      if (cursosEl && courses) cursosEl.textContent = courses.filter(c => c.publicado !== false).length;
+      const enGrupoEl = document.querySelector('[data-stat="en-grupo"]');
+      if (enGrupoEl) enGrupoEl.textContent = users.filter(u => u.enGrupo === true).length;
+      const fueraEl = document.querySelector('[data-stat="fuera-grupo"]');
+      if (fueraEl) fueraEl.textContent = users.filter(u => !u.enGrupo).length;
+    }
+
+    function renderRequests(requests) {
+      const body = document.querySelector('[data-requests-body]');
+
+      if (requests.length === 0) {
+        body.innerHTML = '<tr><td colspan="6">No hay solicitudes pendientes.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = requests.map((u) => `
+        <tr data-uid="${u.uid}">
+          <td><img src="${u.photoURL || 'assets/img/avatar-placeholder.svg'}" alt="" width="36" height="36" style="border-radius:50%"></td>
+          <td>${u.username}</td>
+          <td>${u.phone || '—'}</td>
+          <td>${formatFecha(u.fechaIngreso)}</td>
+          <td>${badge(u.estado)}</td>
+          <td class="table-actions">
+            <button class="btn btn--small btn--outline" data-action="aprobar">Aprobar</button>
+            <button class="btn btn--small btn--danger" data-action="rechazar">Rechazar</button>
+            <a class="btn btn--small btn--ghost" href="perfil.html?uid=${u.uid}">Ver perfil</a>
+          </td>
+        </tr>
+      `).join('');
+
+      body.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const row = e.target.closest('tr');
+          const uid = row.dataset.uid;
+          if (btn.dataset.action === 'aprobar') await approveUser(uid);
+          if (btn.dataset.action === 'rechazar') await rejectUser(uid);
+          row.remove();
+        });
+      });
+    }
+
+    function renderMembers(users) {
+      const body = document.querySelector('[data-members-body]');
+
+      function paint(list) {
+        if (list.length === 0) {
+          body.innerHTML = '<p class="section-subtitle">Sin resultados.</p>';
+          return;
+        }
+
+        const RANGOS = ['Recluta','Aprendiz','Iniciado','Operador','Especialista','Leyenda','Colaborador','Mentor','Coordinador','Moderador','Administrador','Director','Fundador'];
+
+        body.innerHTML = list.map((u) => `
+          <div class="card" data-uid="${u.uid}" style="margin-bottom:1rem;padding:1rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.75rem">
+              <div>
+                <strong>${u.username}</strong>
+                <small style="color:var(--text-muted);display:block">${u.rol}${u.phone ? ' · 📱 ' + u.phone : ''}</small>
+              </div>
+              ${badge(u.estado)}
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;flex-wrap:wrap">
+              <label style="color:var(--text-muted);font-size:0.8rem">Rango:</label>
+              <select class="rango-select" data-uid="${u.uid}" style="background:var(--color-canvas-inset);color:var(--text);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-size:0.82rem;flex:1;min-width:130px">
+                ${RANGOS.map(r => '<option value="' + r + '" ' + (u.rango === r ? 'selected' : '') + '>' + r + '</option>').join('')}
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem">
+              <label style="color:var(--text-muted);font-size:0.8rem">WhatsApp:</label>
+              <button class="whatsapp-toggle" data-uid="${u.uid}" data-en-grupo="${u.enGrupo ? 'true' : 'false'}"
+                style="background:${u.enGrupo ? '#3f8f5f22' : '#b3382c22'};color:${u.enGrupo ? '#3f8f5f' : '#b3382c'};border:1px solid ${u.enGrupo ? '#3f8f5f' : '#b3382c'};border-radius:20px;padding:4px 12px;font-size:0.78rem;cursor:pointer">
+                ${u.enGrupo ? '✅ En el grupo' : '❌ Fuera del grupo'}
+              </button>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+              <a class="btn btn--small btn--ghost" href="perfil.html?uid=${u.uid}">Ver perfil</a>
+              <button class="btn btn--small btn--primary" data-action="logros">🏆 Logros</button>
+              <button class="btn btn--small btn--outline" data-action="suspender">Suspender</button>
+              <button class="btn btn--small btn--danger" data-action="eliminar">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.querySelectorAll('[data-action]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            const card = e.target.closest('[data-uid]');
+            const uid = card.dataset.uid;
+            if (btn.dataset.action === 'suspender') {
+              await suspendUser(uid);
+              alert('Usuario suspendido.');
+              location.reload();
+            }
+            if (btn.dataset.action === 'eliminar') {
+              if (confirm('¿Eliminar este perfil de la base de datos?')) {
+                await deleteUserProfile(uid);
+                card.remove();
+              }
+            }
+            if (btn.dataset.action === 'logros') {
+              const u = users.find(u => u.uid === uid);
+              window._logrosUid = uid;
+              window._logrosUsername = u?.username || uid;
+              document.getElementById('logros-modal-para').textContent = u?.username || uid;
+              document.getElementById('logros-modal').style.display = 'flex';
+              cargarLogros(uid);
+            }
+          });
+        });
+
+        // Rango selector
+        document.querySelectorAll('.rango-select').forEach((sel) => {
+          sel.addEventListener('change', async () => {
+            await updateDoc(doc(db, 'users', sel.dataset.uid), { rango: sel.value });
+            alert('✅ Rango actualizado a: ' + sel.value);
+          });
+        });
+
+        // WhatsApp toggle
+        document.querySelectorAll('.whatsapp-toggle').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const enGrupo = btn.dataset.enGrupo === 'true';
+            const nuevoEstado = !enGrupo;
+            await updateDoc(doc(db, 'users', btn.dataset.uid), { enGrupo: nuevoEstado });
+            btn.dataset.enGrupo = nuevoEstado ? 'true' : 'false';
+            btn.textContent = nuevoEstado ? '✅ En el grupo' : '❌ Fuera del grupo';
+            btn.style.background = nuevoEstado ? '#3f8f5f22' : '#b3382c22';
+            btn.style.color = nuevoEstado ? '#3f8f5f' : '#b3382c';
+            btn.style.borderColor = nuevoEstado ? '#3f8f5f' : '#b3382c';
+          });
+        });
+      }
+
+      const RANGOS_ORDER = ['Recluta','Aprendiz','Iniciado','Operador','Especialista','Leyenda','Colaborador','Mentor','Coordinador','Moderador','Administrador','Director','Fundador'];
+
+      function getSorted(list) {
+        const sort = document.querySelector('[data-member-sort]').value;
+        const sorted = [...list];
+        if (sort === 'nuevo') sorted.sort((a,b) => (b.fechaIngreso?.seconds||0) - (a.fechaIngreso?.seconds||0));
+        if (sort === 'viejo') sorted.sort((a,b) => (a.fechaIngreso?.seconds||0) - (b.fechaIngreso?.seconds||0));
+        if (sort === 'rango-asc') sorted.sort((a,b) => RANGOS_ORDER.indexOf(a.rango||'Recluta') - RANGOS_ORDER.indexOf(b.rango||'Recluta'));
+        if (sort === 'rango-desc') sorted.sort((a,b) => RANGOS_ORDER.indexOf(b.rango||'Recluta') - RANGOS_ORDER.indexOf(a.rango||'Recluta'));
+        return sorted;
+      }
+
+      let waFilter = 'todos';
+
+      function updateWaCounts() {
+        document.querySelector('[data-wa-count="todos"]').textContent = '(' + users.length + ')';
+        document.querySelector('[data-wa-count="en"]').textContent = '(' + users.filter(u => u.enGrupo === true).length + ')';
+        document.querySelector('[data-wa-count="fuera"]').textContent = '(' + users.filter(u => !u.enGrupo).length + ')';
+      }
+
+      function filterAndPaint() {
+        const term = document.querySelector('[data-member-search]').value.trim().toLowerCase();
+        let filtered = users;
+        if (waFilter === 'en') filtered = filtered.filter(u => u.enGrupo === true);
+        if (waFilter === 'fuera') filtered = filtered.filter(u => !u.enGrupo);
+        if (term) filtered = filtered.filter(u =>
+          (u.username||'').toLowerCase().includes(term) ||
+          (u.phone||'').toLowerCase().includes(term) ||
+          (u.displayName||'').toLowerCase().includes(term)
+        );
+        paint(getSorted(filtered));
+      }
+
+      updateWaCounts();
+      paint(getSorted(users));
+
+      document.querySelector('[data-member-search]').addEventListener('input', filterAndPaint);
+      document.querySelector('[data-member-sort]').addEventListener('change', filterAndPaint);
+
+      document.querySelectorAll('[data-wa-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          waFilter = btn.dataset.waFilter;
+          document.querySelectorAll('[data-wa-filter]').forEach(b => b.style.fontWeight = 'normal');
+          btn.style.fontWeight = 'bold';
+          filterAndPaint();
+        });
+      });
+    }
+
+    // --- Modal crear/editar curso ---
+    const modal = document.getElementById('course-modal');
+    const modalForm = document.getElementById('course-form');
+    const modalTitle = document.getElementById('modal-title');
+    let editingCourseId = null;
+
+    document.querySelector('[data-new-course]').addEventListener('click', () => {
+      editingCourseId = null;
+      modalTitle.textContent = 'Crear curso';
+      modalForm.reset();
+      loadTermuxCmds([]);
+      modal.style.display = 'flex';
+    });
+
+    document.getElementById('modal-close').addEventListener('click', () => {
+      modal.style.display = 'none';
+    });
+
+    modalForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const normalizarLink = (v) => {
+        v = v.trim();
+        if (v && !/^https?:\/\//i.test(v)) v = 'https://' + v;
+        return v;
+      };
+      const enlaceVal   = normalizarLink(modalForm.enlace.value);
+      const descargaVal = normalizarLink(modalForm.descarga.value);
+
+      const data = {
+        titulo: modalForm.titulo.value.trim() || 'Clase sin título',
+        categoria: modalForm.categoria.value.trim() || 'General',
+        orden: parseInt(modalForm.orden.value) || 1,
+        nivel: modalForm.nivel.value.trim(),
+        descripcion: modalForm.descripcion.value.trim(),
+        material: modalForm.material.value.trim(),
+        enlace: enlaceVal,
+        descarga: descargaVal,
+        publicado: modalForm.publicado.checked,
+        quiz_preguntas: [
+          modalForm.quiz_p1?.value?.trim() || '¿Cuál es el concepto principal de esta clase?',
+          modalForm.quiz_p2?.value?.trim() || '¿Qué pasos seguirías para aplicar lo aprendido?',
+          modalForm.quiz_p3?.value?.trim() || '¿Qué riesgos o precauciones debes tener en cuenta?',
+          modalForm.quiz_p4?.value?.trim() || '¿Cómo explicarías este tema a alguien que no lo conoce?',
+        ],
+        termux_comandos: getTermuxCmds(),
+      };
+
+      try {
+        if (editingCourseId) {
+          await updateDoc(doc(db, 'courses', editingCourseId), data);
+          alert('✅ Clase actualizada.');
+        } else {
+          const ref = await addDoc(collection(db, 'courses'), data);
+          alert('✅ Clase creada.');
+          if (data.publicado) {
+            try {
+              const users = await fetchAllUsers();
+              const uids = users.filter((u) => u.estado === ESTADOS.APROBADO).map((u) => u.uid);
+              await crearNotificacionMasiva(uids, {
+                tipo: TIPOS_NOTIF.CURSO_NUEVO,
+                titulo: '📚 ¡Nueva clase disponible!',
+                mensaje: `Se publicó "${data.titulo}" en la categoría ${data.categoria}.`,
+                link: `clase.html?id=${ref.id}`,
+              });
+            } catch (_) { /* no bloquear la creación del curso si falla la notificación */ }
+          }
+        }
+        modal.style.display = 'none';
+        location.reload();
+      } catch (err) {
+        alert('❌ Error: ' + err.message);
+      }
+    });
+
+    // ── TERMUX COMMANDS MANAGER ──
+    const termuxContainer = document.getElementById('termux-cmds-container');
+    const addCmdBtn       = document.getElementById('btn-add-cmd');
+
+    function addCmdBlock(data) {
+      const idx  = termuxContainer.children.length;
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'background:#0a1428;border:1px solid #0f1d38;border-radius:10px;padding:0.85rem;margin-bottom:0.65rem;position:relative';
+      wrap.innerHTML = `
+        <button type="button" onclick="this.parentElement.remove()" style="position:absolute;top:0.5rem;right:0.5rem;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:1rem">✕</button>
+        <div class="field" style="margin-bottom:0.5rem">
+          <label style="font-size:0.75rem;color:#5c6c8c">Etiqueta (título corto)</label>
+          <input type="text" class="cmd-etiqueta" placeholder="Ej: Actualizar paquetes" value="${(data?.etiqueta||'').replace(/"/g,'&quot;')}" style="background:#060d1c;border-color:#0f1d38;font-size:0.85rem" />
+        </div>
+        <div class="field" style="margin-bottom:0.5rem">
+          <label style="font-size:0.75rem;color:#5c6c8c">Descripción / para qué sirve</label>
+          <input type="text" class="cmd-desc" placeholder="Ej: Actualiza la lista de paquetes disponibles en Termux" value="${(data?.descripcion||'').replace(/"/g,'&quot;')}" style="background:#060d1c;border-color:#0f1d38;font-size:0.85rem" />
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label style="font-size:0.75rem;color:#3f8f5f">Comando <span style="color:var(--text-muted)">(lo que se copia)</span></label>
+          <input type="text" class="cmd-comando" placeholder="Ej: pkg update && pkg upgrade -y" value="${(data?.comando||'').replace(/"/g,'&quot;')}" style="background:#060d1c;border:1px solid #24365c;border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:0.85rem;color:#e8ecf3" />
+        </div>
+      `;
+      termuxContainer.appendChild(wrap);
+    }
+
+    function loadTermuxCmds(cmds) {
+      termuxContainer.innerHTML = '';
+      (cmds || []).forEach(c => addCmdBlock(c));
+    }
+
+    function getTermuxCmds() {
+      return Array.from(termuxContainer.children).map(wrap => ({
+        etiqueta:    wrap.querySelector('.cmd-etiqueta')?.value?.trim() || '',
+        descripcion: wrap.querySelector('.cmd-desc')?.value?.trim()     || '',
+        comando:     wrap.querySelector('.cmd-comando')?.value?.trim()  || '',
+      })).filter(c => c.comando);
+    }
+
+    if (addCmdBtn) addCmdBtn.addEventListener('click', () => addCmdBlock(null));
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderCourses(courses, searchTerm) {
+      const grid = document.querySelector('[data-courses-grid]');
+      const term = (searchTerm || '').trim().toLowerCase();
+
+      const filtered = term
+        ? courses.filter(c =>
+            (c.titulo || '').toLowerCase().includes(term) ||
+            (c.categoria || '').toLowerCase().includes(term) ||
+            (c.nivel || '').toLowerCase().includes(term) ||
+            (c.descripcion || '').toLowerCase().includes(term)
+          )
+        : courses;
+
+      if (courses.length === 0) {
+        grid.innerHTML = '<p class="section-subtitle">Aún no hay cursos creados.</p>';
+        return;
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '<p class="section-subtitle">Sin resultados para esa búsqueda.</p>';
+        return;
+      }
+
+      // Agrupar por categoría
+      const grupos = {};
+      filtered.forEach(c => {
+        const cat = c.categoria || 'General';
+        if (!grupos[cat]) grupos[cat] = [];
+        grupos[cat].push(c);
+      });
+
+      grid.innerHTML = Object.entries(grupos).map(([cat, clases]) => `
+        <div style="margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;padding-bottom:0.5rem;border-bottom:1px solid var(--color-border-muted)">
+            <span>📁</span>
+            <strong style="color:var(--text)">${cat}</strong>
+            <span style="color:var(--text-muted);font-size:0.8rem">${clases.length} clase${clases.length !== 1 ? 's' : ''}</span>
+          </div>
+          ${clases.sort((a,b) => (a.orden||1)-(b.orden||1)).map(c => `
+            <div class="card" data-course-id="${c.id}" style="margin-bottom:0.75rem;padding:0.75rem">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:0.5rem">
+                <div>
+                  <span style="color:var(--text-muted);font-size:0.75rem">Clase ${c.orden || 1} · ${c.nivel || 'Básico'}</span>
+                  <h3 style="margin:0.25rem 0;font-size:0.95rem">${c.titulo || 'Sin título'}</h3>
+                  <p style="color:var(--text-muted);font-size:0.82rem;margin:0">${escapeHtml((c.descripcion || '').substring(0,80))}${(c.descripcion||'').length > 80 ? '...' : ''}</p>
+                </div>
+                <span style="color:${c.publicado ? '#3f8f5f' : '#888'};font-size:0.78rem">${c.publicado ? '✅' : '⛔'}</span>
+              </div>
+              <div class="table-actions" style="margin-top:0.5rem">
+                <button class="btn btn--small btn--outline" data-action="editar">Editar</button>
+                <button class="btn btn--small btn--primary" data-action="ver-miembros" style="font-size:0.75rem">👥 Miembros</button>
+                <button class="btn btn--small btn--ghost" data-action="toggle">${c.publicado ? 'Ocultar' : 'Publicar'}</button>
+                <button class="btn btn--small btn--danger" data-action="eliminar">🗑</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', async (e) => {
+          const card = e.target.closest('[data-course-id]');
+          const id = card.dataset.courseId;
+          const course = courses.find((c) => c.id === id);
+
+          if (btn.dataset.action === 'editar') {
+            editingCourseId = id;
+            modalTitle.textContent = 'Editar clase';
+            modalForm.titulo.value = course.titulo || '';
+            modalForm.categoria.value = course.categoria || '';
+            modalForm.orden.value = course.orden || 1;
+            modalForm.nivel.value = course.nivel || 'Básico';
+            modalForm.descripcion.value = course.descripcion || '';
+            modalForm.material.value = course.material || '';
+            modalForm.enlace.value = course.enlace || '';
+            modalForm.descarga.value = course.descarga || '';
+            modalForm.publicado.checked = course.publicado !== false;
+            // Cargar preguntas del quiz
+            const qs = course.quiz_preguntas || [];
+            if (modalForm.quiz_p1) modalForm.quiz_p1.value = qs[0] || '';
+            if (modalForm.quiz_p2) modalForm.quiz_p2.value = qs[1] || '';
+            if (modalForm.quiz_p3) modalForm.quiz_p3.value = qs[2] || '';
+            if (modalForm.quiz_p4) modalForm.quiz_p4.value = qs[3] || '';
+            // Cargar comandos termux
+            loadTermuxCmds(course.termux_comandos || []);
+            modal.style.display = 'flex';
+          }
+
+          if (btn.dataset.action === 'ver-miembros') {
+            window._cursoId = id;
+            window._cursoTitulo = course.titulo;
+            document.getElementById('curso-miembros-titulo').textContent = course.titulo;
+            document.getElementById('curso-miembros-modal').style.display = 'flex';
+            cargarMiembrosCurso(id);
+          }
+
+          if (btn.dataset.action === 'toggle') {
+            await updateDoc(doc(db, 'courses', id), { publicado: !course.publicado });
+            alert(course.publicado ? '⛔ Curso ocultado.' : '✅ Curso publicado.');
+            location.reload();
+          }
+
+          if (btn.dataset.action === 'eliminar') {
+            if (confirm('¿Eliminar este curso?')) {
+              await deleteDoc(doc(db, 'courses', id));
+              card.remove();
+            }
+          }
+        });
+      });
+    }
+  </script>
+
+
+
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, where, setDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ---- LOGROS (cursos y proyectos aprobados por miembro) ----
+
+    let _allCourses = null;
+    let _allProyectos = null;
+
+    window.switchLogrosTab = function(tab) {
+      document.getElementById('logros-seccion-cursos').style.display = tab === 'cursos' ? 'block' : 'none';
+      document.getElementById('logros-seccion-proyectos').style.display = tab === 'proyectos' ? 'block' : 'none';
+      document.getElementById('logros-tab-cursos').className = 'btn btn--small ' + (tab === 'cursos' ? 'btn--primary' : 'btn--outline');
+      document.getElementById('logros-tab-proyectos').className = 'btn btn--small ' + (tab === 'proyectos' ? 'btn--primary' : 'btn--outline');
+    };
+
+    window.cargarLogros = async function(uid) {
+      await cargarLogrosCursos(uid);
+      await cargarLogrosProyectos(uid);
+    };
+
+    async function cargarLogrosCursos(uid) {
+      const lista = document.getElementById('logros-cursos-lista');
+      lista.innerHTML = '<p style="color:var(--text-muted)">Cargando...</p>';
+
+      if (!_allCourses) {
+        const snap = await getDocs(collection(db, 'courses'));
+        _allCourses = snap.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.publicado !== false);
+      }
+
+      // Get existing approvals
+      const aprobSnap = await getDocs(query(collection(db, 'cursos_aprobados'), where('uid', '==', uid)));
+      const aprobados = {};
+      aprobSnap.docs.forEach(d => { aprobados[d.data().cursoId] = { docId: d.id, puntuacion: d.data().puntuacion || 5 }; });
+
+      // Group by category
+      const grupos = {};
+      _allCourses.forEach(c => {
+        const cat = c.categoria || 'General';
+        if (!grupos[cat]) grupos[cat] = [];
+        grupos[cat].push(c);
+      });
+
+      lista.innerHTML = Object.entries(grupos).map(([cat, items]) => `
+        <div style="margin-bottom:1rem">
+          <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:0.4rem">📁 ${cat}</div>
+          ${items.map(c => {
+            const ap = aprobados[c.id];
+            return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+              <input type="checkbox" value="${c.id}" ${ap ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0" />
+              <span style="flex:1;font-size:0.85rem;color:var(--text)">${c.titulo}</span>
+              <div style="display:flex;align-items:center;gap:0.35rem">
+                <label style="font-size:0.72rem;color:var(--text-muted)">Nota:</label>
+                <input type="number" min="1" max="10" value="${ap ? ap.puntuacion : 5}" 
+                  style="width:50px;padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-size:0.85rem;text-align:center"
+                  data-curso-nota="${c.id}" />
+                <span style="font-size:0.72rem;color:var(--text-muted)">/10</span>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `).join('');
+    }
+
+    async function cargarLogrosProyectos(uid) {
+      const lista = document.getElementById('logros-proyectos-lista');
+      lista.innerHTML = '<p style="color:var(--text-muted)">Cargando...</p>';
+
+      if (!_allProyectos) {
+        const snap = await getDocs(collection(db, 'proyectos_base'));
+        _allProyectos = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      }
+
+      // Get existing project approvals for this user
+      const aprobSnap = await getDocs(query(collection(db, 'proyectos'), where('uid', '==', uid)));
+      const aprobados = {};
+      aprobSnap.docs.forEach(d => { aprobados[d.data().proyectoId] = { docId: d.id, puntuacion: d.data().puntuacion || 5 }; });
+
+      if (_allProyectos.length === 0) {
+        lista.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem">No hay proyectos creados aún. Créalos en la pestaña Proyectos.</p>';
+        return;
+      }
+
+      lista.innerHTML = _allProyectos.map(p => {
+        const ap = aprobados[p.id];
+        return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+          <input type="checkbox" value="${p.id}" ${ap ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0" />
+          <span style="flex:1;font-size:0.85rem;color:var(--text)">${p.nombre}</span>
+          <div style="display:flex;align-items:center;gap:0.35rem">
+            <label style="font-size:0.72rem;color:var(--text-muted)">Nota:</label>
+            <input type="number" min="1" max="10" value="${ap ? ap.puntuacion : 5}"
+              style="width:50px;padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-size:0.85rem;text-align:center"
+              data-proyecto-nota="${p.id}" />
+            <span style="font-size:0.72rem;color:var(--text-muted)">/10</span>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.guardarLogros = async function(tipo) {
+      const uid = window._logrosUid;
+      const username = window._logrosUsername;
+
+      if (tipo === 'cursos') {
+        const checks = document.querySelectorAll('#logros-cursos-lista input[type="checkbox"]');
+        const existing = await getDocs(query(collection(db, 'cursos_aprobados'), where('uid', '==', uid)));
+        for (const d of existing.docs) await deleteDoc(doc(db, 'cursos_aprobados', d.id));
+
+        for (const cb of checks) {
+          if (cb.checked) {
+            const nota = document.querySelector('[data-curso-nota="' + cb.value + '"]')?.value || 5;
+            await addDoc(collection(db, 'cursos_aprobados'), {
+              uid, username, cursoId: cb.value,
+              puntuacion: parseInt(nota),
+              fecha: new Date(),
+            });
+          }
+        }
+        alert('✅ Cursos guardados.');
+      }
+
+      if (tipo === 'proyectos') {
+        const checks = document.querySelectorAll('#logros-proyectos-lista input[type="checkbox"]');
+        const existing = await getDocs(query(collection(db, 'proyectos'), where('uid', '==', uid)));
+        for (const d of existing.docs) await deleteDoc(doc(db, 'proyectos', d.id));
+
+        for (const cb of checks) {
+          if (cb.checked) {
+            const nota = document.querySelector('[data-proyecto-nota="' + cb.value + '"]')?.value || 5;
+            const proy = _allProyectos.find(p => p.id === cb.value);
+            await addDoc(collection(db, 'proyectos'), {
+              uid, username,
+              proyectoId: cb.value,
+              nombre: proy?.nombre || '',
+              puntuacion: parseInt(nota),
+              aprobado: true,
+              fecha: new Date(),
+            });
+          }
+        }
+        alert('✅ Proyectos guardados.');
+      }
+    };
+
+    // ---- PROYECTOS BASE (catálogo de proyectos) ----
+    const proyGrid = document.getElementById('proyectos-admin-grid');
+    const proyModal = document.getElementById('proyecto-modal');
+    const proyForm = document.getElementById('proyecto-form');
+
+    async function loadProyectos() {
+      if (!proyGrid) return;
+      proyGrid.innerHTML = '<p style="color:var(--text-muted)">Cargando...</p>';
+      const snap = await getDocs(collection(db, 'proyectos_base'));
+
+      if (snap.empty) {
+        proyGrid.innerHTML = '<p class="section-subtitle">No hay proyectos creados aún.</p>';
+        return;
+      }
+
+      proyGrid.innerHTML = snap.docs.map(d => {
+        const p = { id: d.id, ...d.data() };
+        return `<div class="card" style="margin-bottom:0.75rem;padding:1rem">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap">
+            <div style="flex:1">
+              <h3 style="margin:0 0 0.25rem;font-size:1rem">🏆 ${p.nombre}</h3>
+              <p style="color:var(--text-soft);font-size:0.82rem;margin:0 0 0.75rem">${p.descripcion || ''}</p>
+              <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                <button onclick="abrirMiembrosProyecto('${d.id}', '${(p.nombre||'').replace(/'/g, "\\'")}')" class="btn btn--small btn--primary">👥 Ver miembros</button>
+                <button onclick="deleteProyectoBase('${d.id}')" class="btn btn--small btn--danger">🗑 Eliminar</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    window.deleteProyectoBase = async (id) => {
+      if (confirm('¿Eliminar este proyecto?')) {
+        await deleteDoc(doc(db, 'proyectos_base', id));
+        loadProyectos();
+      }
+    };
+
+    document.getElementById('btn-nuevo-proyecto')?.addEventListener('click', () => {
+      proyForm?.reset();
+      if (proyModal) proyModal.style.display = 'flex';
+    });
+
+    document.getElementById('proyecto-modal-close')?.addEventListener('click', () => {
+      if (proyModal) proyModal.style.display = 'none';
+    });
+
+    proyForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await addDoc(collection(db, 'proyectos_base'), {
+        nombre: proyForm.nombre.value.trim(),
+        descripcion: proyForm.descripcion.value.trim(),
+        fecha: new Date(),
+      });
+      alert('✅ Proyecto creado.');
+      if (proyModal) proyModal.style.display = 'none';
+      _allProyectos = null;
+      loadProyectos();
+    });
+
+    // Load proyectos when tab clicked
+    document.querySelectorAll('[data-tab="proyectos"]').forEach(t => {
+      t.addEventListener('click', loadProyectos);
+    });
+  </script>
+
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, query, orderBy } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ---- NOTICIAS ----
+    const noticiasGrid = document.getElementById('noticias-admin-grid');
+    const noticiaModal = document.getElementById('noticia-modal');
+    const noticiaForm = document.getElementById('noticia-form');
+    const noticiaModalTitle = document.getElementById('noticia-modal-title');
+    let noticiaEditId = null;
+
+    const CATEGORIA_LABEL = {
+      anuncio: 'Anuncio',
+      clase: 'Clase',
+      evento: 'Evento',
+      importante: '⚠️ Importante',
+    };
+
+    async function loadNoticias() {
+      if (!noticiasGrid) return;
+      noticiasGrid.innerHTML = '<p class="section-subtitle">Cargando...</p>';
+      try {
+        const snap = await getDocs(query(collection(db, 'noticias'), orderBy('fecha', 'desc')));
+
+        if (snap.empty) {
+          noticiasGrid.innerHTML = '<p class="section-subtitle">No hay noticias creadas aún.</p>';
+          return;
+        }
+
+        noticiasGrid.innerHTML = snap.docs.map(d => {
+          const n = { id: d.id, ...d.data() };
+          const fechaTexto = n.fecha?.toDate ? n.fecha.toDate().toLocaleDateString() : '';
+          return `<div class="card" style="margin-bottom:0.75rem;padding:1rem">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap">
+              <div style="flex:1">
+                <h3 style="margin:0 0 0.25rem;font-size:1rem">${n.titulo || ''}</h3>
+                <p style="color:var(--text-soft);font-size:0.78rem;margin:0 0 0.5rem">
+                  ${CATEGORIA_LABEL[n.categoria] || n.categoria || ''} · ${fechaTexto} ·
+                  ${n.publicado ? '✅ Publicada' : '⏳ Borrador'}
+                </p>
+                <p style="color:var(--text-soft);font-size:0.85rem;margin:0 0 0.75rem;white-space:pre-wrap">${n.contenido || ''}</p>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+                  <button onclick="editarNoticia('${d.id}')" class="btn btn--small btn--outline">✏️ Editar</button>
+                  <button onclick="eliminarNoticia('${d.id}')" class="btn btn--small btn--danger">🗑 Eliminar</button>
+                </div>
+              </div>
+            </div>
+          </div>`;
+        }).join('');
+      } catch (err) {
+        console.error('Error cargando noticias:', err);
+        noticiasGrid.innerHTML = '<p class="section-subtitle">Ocurrió un error al cargar las noticias.</p>';
+      }
+    }
+
+    function abrirModalNoticia() {
+      if (noticiaModal) noticiaModal.style.display = 'flex';
+    }
+
+    function cerrarModalNoticia() {
+      if (noticiaModal) noticiaModal.style.display = 'none';
+    }
+
+    document.getElementById('btn-nueva-noticia')?.addEventListener('click', () => {
+      noticiaEditId = null;
+      noticiaForm?.reset();
+      if (noticiaModalTitle) noticiaModalTitle.textContent = 'Nueva noticia';
+      abrirModalNoticia();
+    });
+
+    document.getElementById('noticia-modal-close')?.addEventListener('click', cerrarModalNoticia);
+
+    window.editarNoticia = async (id) => {
+      try {
+        const snap = await getDocs(query(collection(db, 'noticias')));
+        const docSnap = snap.docs.find(d => d.id === id);
+        if (!docSnap) return;
+        const n = docSnap.data();
+        noticiaForm.titulo.value = n.titulo || '';
+        noticiaForm.categoria.value = n.categoria || 'anuncio';
+        noticiaForm.contenido.value = n.contenido || '';
+        noticiaForm.enlace.value = n.enlace || '';
+        noticiaForm.publicado.checked = !!n.publicado;
+        noticiaEditId = id;
+        if (noticiaModalTitle) noticiaModalTitle.textContent = 'Editar noticia';
+        abrirModalNoticia();
+      } catch (err) {
+        console.error('Error al abrir noticia para editar:', err);
+        alert('No se pudo cargar la noticia.');
+      }
+    };
+
+    window.eliminarNoticia = async (id) => {
+      if (!confirm('¿Eliminar esta noticia?')) return;
+      try {
+        await deleteDoc(doc(db, 'noticias', id));
+        loadNoticias();
+      } catch (err) {
+        console.error('Error al eliminar noticia:', err);
+        alert('No se pudo eliminar la noticia.');
+      }
+    };
+
+    noticiaForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        titulo: noticiaForm.titulo.value.trim(),
+        categoria: noticiaForm.categoria.value,
+        contenido: noticiaForm.contenido.value.trim(),
+        enlace: noticiaForm.enlace.value.trim(),
+        publicado: noticiaForm.publicado.checked,
+      };
+      try {
+        if (noticiaEditId) {
+          await updateDoc(doc(db, 'noticias', noticiaEditId), data);
+          alert('✅ Noticia actualizada.');
+        } else {
+          await addDoc(collection(db, 'noticias'), { ...data, fecha: new Date() });
+          alert('✅ Noticia creada.');
+        }
+        cerrarModalNoticia();
+        noticiaEditId = null;
+        loadNoticias();
+      } catch (err) {
+        console.error('Error al guardar noticia:', err);
+        alert('No se pudo guardar la noticia. Revisa la consola para más detalles.');
+      }
+    });
+
+    // Cargar noticias cuando se abre la pestaña
+    document.querySelectorAll('[data-tab="noticias"]').forEach(t => {
+      t.addEventListener('click', loadNoticias);
+    });
+
+    // Si la página carga directamente en #noticias, cargar de una vez
+    if ((window.location.hash || '').replace('#', '') === 'noticias') {
+      loadNoticias();
+    }
+  </script>
+
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, addDoc, deleteDoc, doc, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    let _allUsers = null;
+
+    async function getAllUsers() {
+      if (_allUsers) return _allUsers;
+      const snap = await getDocs(collection(db, 'users'));
+      _allUsers = snap.docs
+        .map(d => ({ uid: d.id, ...d.data() }))
+        .filter(u => u.estado === 'aprobado')
+        .sort((a, b) => (a.username || '').localeCompare(b.username || ''));
+      return _allUsers;
+    }
+
+    let _cursoState = {}; // uid -> { checked: bool, puntuacion: number }
+
+    function renderCursoMiembrosLista(users, cursoId, searchTerm) {
+      const lista = document.getElementById('curso-miembros-lista');
+      const term = (searchTerm || '').trim().toLowerCase();
+
+      const filtered = term
+        ? users.filter(u =>
+            (u.username || '').toLowerCase().includes(term) ||
+            (u.displayName || '').toLowerCase().includes(term) ||
+            (u.phone || '').toLowerCase().includes(term)
+          )
+        : users;
+
+      if (filtered.length === 0) {
+        lista.innerHTML = '<p style="color:var(--text-muted)">Sin resultados para esa búsqueda.</p>';
+        return;
+      }
+
+      lista.innerHTML = filtered.map(u => {
+        const st = _cursoState[u.uid] || { checked: false, puntuacion: 5 };
+        return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+          <input type="checkbox" value="${u.uid}" ${st.checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0" data-uid-check="${u.uid}" />
+          <span style="flex:1;font-size:0.88rem;color:var(--text)">@${u.username || u.uid}${u.phone ? ' · ' + u.phone : ''}</span>
+          <div style="display:flex;align-items:center;gap:0.35rem">
+            <label style="font-size:0.72rem;color:var(--text-muted)">Nota:</label>
+            <input type="number" min="1" max="10" value="${st.puntuacion}"
+              style="width:50px;padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-size:0.85rem;text-align:center"
+              data-uid-nota="${u.uid}" />
+            <span style="font-size:0.72rem;color:var(--text-muted)">/10</span>
+          </div>
+          ${st.checked ? `<button type="button" class="btn btn--small btn--outline" onclick="window.open('titulos.html?tipo=curso&uid=${u.uid}&itemId=${cursoId}','_blank')" title="Ver y descargar certificado" style="padding:0.3rem 0.6rem">📥</button>` : ''}
+        </div>`;
+      }).join('');
+
+      // Sincronizar estado al tocar checkboxes/notas
+      lista.querySelectorAll('[data-uid-check]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const uid = cb.dataset.uidCheck;
+          if (!_cursoState[uid]) _cursoState[uid] = { checked: false, puntuacion: 5 };
+          _cursoState[uid].checked = cb.checked;
+          renderCursoMiembrosLista(users, cursoId, document.getElementById('curso-buscar-miembro').value);
+        });
+      });
+      lista.querySelectorAll('[data-uid-nota]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const uid = inp.dataset.uidNota;
+          if (!_cursoState[uid]) _cursoState[uid] = { checked: false, puntuacion: 5 };
+          _cursoState[uid].puntuacion = parseInt(inp.value) || 5;
+        });
+      });
+    }
+
+    window.cargarMiembrosCurso = async function(cursoId) {
+      const lista = document.getElementById('curso-miembros-lista');
+      lista.innerHTML = '<p style="color:var(--text-muted)">Cargando...</p>';
+
+      const users = await getAllUsers();
+      const admins = users.filter(u => u.rol === 'administrador');
+      const inputEl = document.getElementById('curso-instructor-select');
+      const listEl = document.getElementById('curso-instructor-list');
+
+      const aprobSnap = await getDocs(query(collection(db, 'cursos_aprobados'), where('cursoId', '==', cursoId)));
+      _cursoState = {};
+      let instructorActual = '';
+      users.forEach(u => { _cursoState[u.uid] = { checked: false, puntuacion: 5 }; });
+      aprobSnap.docs.forEach(d => {
+        const data = d.data();
+        _cursoState[data.uid] = { checked: true, puntuacion: data.puntuacion || 5 };
+        if (data.instructor) instructorActual = data.instructor;
+      });
+
+      listEl.innerHTML = admins.map(a => '<option value="' + (a.displayName || a.username) + '"></option>').join('');
+      inputEl.value = instructorActual || (admins[0]?.displayName || admins[0]?.username || 'Indrhack');
+
+      const searchBox = document.getElementById('curso-buscar-miembro');
+      searchBox.value = '';
+      searchBox.oninput = () => renderCursoMiembrosLista(users, cursoId, searchBox.value);
+
+      renderCursoMiembrosLista(users, cursoId, '');
+    };
+
+    window.guardarMiembrosCurso = async function() {
+      const cursoId = window._cursoId;
+      const instructor = document.getElementById('curso-instructor-select').value;
+
+      // Delete existing for this curso
+      const existing = await getDocs(query(collection(db, 'cursos_aprobados'), where('cursoId', '==', cursoId)));
+      for (const d of existing.docs) await deleteDoc(doc(db, 'cursos_aprobados', d.id));
+
+      const users = await getAllUsers();
+      for (const uid in _cursoState) {
+        const st = _cursoState[uid];
+        if (st.checked) {
+          const user = users.find(u => u.uid === uid);
+          await addDoc(collection(db, 'cursos_aprobados'), {
+            uid,
+            username: user?.username || '',
+            cursoId,
+            puntuacion: st.puntuacion,
+            instructor,
+            fecha: new Date(),
+          });
+        }
+      }
+      alert('✅ Guardado correctamente.');
+      document.getElementById('curso-miembros-modal').style.display = 'none';
+    };
+  </script>
+
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, addDoc, deleteDoc, doc, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    let _usersCache = null;
+
+    async function getUsers() {
+      if (_usersCache) return _usersCache;
+      const snap = await getDocs(collection(db, 'users'));
+      _usersCache = snap.docs
+        .map(d => ({ uid: d.id, ...d.data() }))
+        .filter(u => u.estado === 'aprobado')
+        .sort((a, b) => (a.username || '').localeCompare(b.username || ''));
+      return _usersCache;
+    }
+
+    let _proyState = {}; // uid -> { checked: bool, puntuacion: number }
+
+    function renderProyectoMiembrosLista(users, proyId, searchTerm) {
+      const lista = document.getElementById('proyecto-miembros-lista');
+      const term = (searchTerm || '').trim().toLowerCase();
+
+      const filtered = term
+        ? users.filter(u =>
+            (u.username || '').toLowerCase().includes(term) ||
+            (u.displayName || '').toLowerCase().includes(term) ||
+            (u.phone || '').toLowerCase().includes(term)
+          )
+        : users;
+
+      if (filtered.length === 0) {
+        lista.innerHTML = '<p style="color:var(--text-muted)">Sin resultados para esa búsqueda.</p>';
+        return;
+      }
+
+      lista.innerHTML = filtered.map(u => {
+        const st = _proyState[u.uid] || { checked: false, puntuacion: 5 };
+        return `<div style="display:flex;align-items:center;gap:0.5rem;padding:0.5rem 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+          <input type="checkbox" value="${u.uid}" ${st.checked ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--primary);flex-shrink:0" data-proy-uid-check="${u.uid}" />
+          <span style="flex:1;font-size:0.88rem;color:var(--text)">@${u.username || u.uid}${u.phone ? ' · ' + u.phone : ''}</span>
+          <div style="display:flex;align-items:center;gap:0.35rem">
+            <label style="font-size:0.72rem;color:var(--text-muted)">Puntuación:</label>
+            <input type="number" min="1" max="10" value="${st.puntuacion}"
+              style="width:50px;padding:0.25rem 0.4rem;border:1px solid var(--border);border-radius:4px;font-size:0.85rem;text-align:center"
+              data-proy-uid-nota="${u.uid}" />
+            <span style="font-size:0.72rem;color:var(--text-muted)">/10</span>
+          </div>
+          ${st.checked ? `<button type="button" class="btn btn--small btn--outline" onclick="window.open('titulos.html?tipo=proyecto&uid=${u.uid}&itemId=${proyId}','_blank')" title="Ver y descargar certificado" style="padding:0.3rem 0.6rem">📥</button>` : ''}
+        </div>`;
+      }).join('');
+
+      lista.querySelectorAll('[data-proy-uid-check]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const uid = cb.dataset.proyUidCheck;
+          if (!_proyState[uid]) _proyState[uid] = { checked: false, puntuacion: 5 };
+          _proyState[uid].checked = cb.checked;
+          renderProyectoMiembrosLista(users, proyId, document.getElementById('proyecto-buscar-miembro').value);
+        });
+      });
+      lista.querySelectorAll('[data-proy-uid-nota]').forEach(inp => {
+        inp.addEventListener('input', () => {
+          const uid = inp.dataset.proyUidNota;
+          if (!_proyState[uid]) _proyState[uid] = { checked: false, puntuacion: 5 };
+          _proyState[uid].puntuacion = parseInt(inp.value) || 5;
+        });
+      });
+    }
+
+    window.abrirMiembrosProyecto = async function(proyId, proyNombre) {
+      window._proyId = proyId;
+      window._proyNombre = proyNombre;
+      document.getElementById('proyecto-miembros-titulo').textContent = proyNombre;
+      document.getElementById('proyecto-miembros-modal').style.display = 'flex';
+      document.getElementById('proyecto-miembros-lista').innerHTML = '<p style="color:var(--text-muted)">Cargando...</p>';
+
+      const users = await getUsers();
+      const admins = users.filter(u => u.rol === 'administrador');
+      const inputEl = document.getElementById('proyecto-instructor-select');
+      const listEl = document.getElementById('proyecto-instructor-list');
+
+      const aprobSnap = await getDocs(query(collection(db, 'proyectos'), where('proyectoId', '==', proyId)));
+      _proyState = {};
+      let instructorActual = '';
+      users.forEach(u => { _proyState[u.uid] = { checked: false, puntuacion: 5 }; });
+      aprobSnap.docs.forEach(d => {
+        const data = d.data();
+        _proyState[data.uid] = { checked: true, puntuacion: data.puntuacion || 5 };
+        if (data.instructor) instructorActual = data.instructor;
+      });
+
+      listEl.innerHTML = admins.map(a => '<option value="' + (a.displayName || a.username) + '"></option>').join('');
+      inputEl.value = instructorActual || (admins[0]?.displayName || admins[0]?.username || 'Indrhack');
+
+      const searchBox = document.getElementById('proyecto-buscar-miembro');
+      searchBox.value = '';
+      searchBox.oninput = () => renderProyectoMiembrosLista(users, proyId, searchBox.value);
+
+      renderProyectoMiembrosLista(users, proyId, '');
+    };
+
+    window.guardarMiembrosProyecto = async function() {
+      const proyId = window._proyId;
+      const proyNombre = window._proyNombre;
+      const instructor = document.getElementById('proyecto-instructor-select').value;
+
+      // Delete existing for this proyecto
+      const existing = await getDocs(query(collection(db, 'proyectos'), where('proyectoId', '==', proyId)));
+      for (const d of existing.docs) await deleteDoc(doc(db, 'proyectos', d.id));
+
+      const users = await getUsers();
+      for (const uid in _proyState) {
+        const st = _proyState[uid];
+        if (st.checked) {
+          const user = users.find(u => u.uid === uid);
+          await addDoc(collection(db, 'proyectos'), {
+            uid,
+            username: user?.username || '',
+            proyectoId: proyId,
+            nombre: proyNombre,
+            puntuacion: st.puntuacion,
+            instructor,
+            aprobado: true,
+            fecha: new Date(),
+          });
+        }
+      }
+      alert('✅ Logros del proyecto guardados.');
+      document.getElementById('proyecto-miembros-modal').style.display = 'none';
+    };
+  </script>
+
+  <script type="module">
+    /* =====================================================
+       ACADEMIA INDRHACK — Sistema de Quizzes (Admin)
+       ===================================================== */
+    import { db } from './js/firebase-config.js';
+    import {
+      collection, getDocs, doc, getDoc, updateDoc, addDoc,
+      query, where, orderBy, Timestamp, increment
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { crearNotificacion, TIPOS_NOTIF } from './js/notificaciones.js';
+
+    const modal = document.getElementById('quiz-review-modal');
+    const modalContent = document.getElementById('quiz-modal-content');
+    document.getElementById('quiz-modal-close').onclick = () => modal.style.display = 'none';
+
+    let _quizCache = null;
+
+    async function loadQuizSubmissions(estado) {
+      const listEl = document.getElementById('quiz-submissions-list');
+      listEl.innerHTML = '<p class="section-subtitle">Cargando…</p>';
+
+      try {
+        let q;
+        if (estado === 'todos') {
+          q = query(collection(db, 'quiz_submissions'), orderBy('fechaEnvio', 'desc'));
+        } else {
+          q = query(
+            collection(db, 'quiz_submissions'),
+            where('estado', '==', estado),
+            orderBy('fechaEnvio', 'desc')
+          );
+        }
+        const snap = await getDocs(q);
+        _quizCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        if (_quizCache.length === 0) {
+          listEl.innerHTML = '<p class="section-subtitle">No hay envíos en este estado.</p>';
+          return;
+        }
+
+        // Update pendiente count badge
+        if (estado === 'pendiente') {
+          const badge = document.getElementById('q-count-pendiente');
+          if (badge) badge.textContent = _quizCache.length;
+        }
+
+        const estadoColor = { pendiente: '#c6a965', aprobado: '#3f8f5f', rechazado: '#c9776d' };
+        const estadoIcon = { pendiente: '⏳', aprobado: '✅', rechazado: '❌' };
+
+        listEl.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Usuario</th>
+                  <th>Clase</th>
+                  <th>Nivel / Pts</th>
+                  <th>Enviado</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${_quizCache.map(s => {
+                  const fecha = s.fechaEnvio?.toDate ? s.fechaEnvio.toDate().toLocaleDateString('es-MX', { day:'numeric', month:'short', year:'numeric' }) : '—';
+                  const color = estadoColor[s.estado] || '#888';
+                  const icon = estadoIcon[s.estado] || '?';
+                  return `<tr>
+                    <td><strong>@${s.username || s.uid?.substring(0,8)}</strong><br><span style="color:var(--text-muted);font-size:0.75rem">${s.displayName || ''}</span></td>
+                    <td style="font-size:0.85rem;max-width:200px">${s.cursoTitulo || s.cursoId}</td>
+                    <td><span style="color:${color};font-size:0.8rem">${s.nivel || '—'}</span><br><span style="color:#c6a965;font-size:0.75rem">⭐ ${s.puntos || 0} pts</span></td>
+                    <td style="font-size:0.78rem;color:var(--text-muted)">${fecha}</td>
+                    <td><span style="color:${color};font-weight:700">${icon} ${s.estado}</span></td>
+                    <td>
+                      <button class="btn btn--small btn--outline" onclick="window.verQuizSubmission('${s.id}')">
+                        👁 Revisar
+                      </button>
+                    </td>
+                  </tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch(e) {
+        listEl.innerHTML = `<p style="color:#c9776d">Error: ${e.message}</p>`;
+      }
+    }
+
+    // Botones filtro
+    document.querySelectorAll('[data-qfilter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-qfilter]').forEach(b => b.className = 'btn btn--small btn--outline');
+        btn.className = 'btn btn--small btn--primary';
+        loadQuizSubmissions(btn.dataset.qfilter);
+      });
+    });
+
+    // Cargar al hacer click en tab
+    document.querySelectorAll('[data-tab="quizzes"]').forEach(t => {
+      t.addEventListener('click', () => {
+        // auto-load pending
+        document.querySelectorAll('[data-qfilter]').forEach(b => b.className = 'btn btn--small btn--outline');
+        const pendBtn = document.querySelector('[data-qfilter="pendiente"]');
+        if (pendBtn) pendBtn.className = 'btn btn--small btn--primary';
+        loadQuizSubmissions('pendiente');
+      });
+    });
+
+    window.verQuizSubmission = async function(subId) {
+      const sub = _quizCache?.find(s => s.id === subId);
+      if (!sub) return;
+
+      const estadoColor = { pendiente: '#c6a965', aprobado: '#3f8f5f', rechazado: '#c9776d' };
+      const fecha = sub.fechaEnvio?.toDate ? sub.fechaEnvio.toDate().toLocaleString('es-MX') : '—';
+
+      modalContent.innerHTML = `
+        <h2 style="margin:0 0 0.25rem;padding-right:2rem;font-size:1.1rem">Respuestas del Quiz</h2>
+        <p style="color:var(--text-muted);font-size:0.82rem;margin:0 0 1.25rem">@${sub.username} · ${sub.cursoTitulo} · ${fecha}</p>
+
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1.25rem">
+          <span style="background:#c6a96522;border:1px solid #c6a965;color:#c6a965;padding:3px 10px;border-radius:20px;font-size:0.75rem;font-weight:700">⭐ ${sub.puntos} puntos en juego</span>
+          <span style="color:${estadoColor[sub.estado]};font-weight:700;font-size:0.85rem">${sub.estado.toUpperCase()}</span>
+        </div>
+
+        ${(sub.respuestas || []).map((r, i) => `
+          <div style="background:var(--bg-elevated);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:0.75rem">
+            <p style="color:var(--color-accent-fg);font-size:0.78rem;font-weight:700;margin:0 0 0.4rem">PREGUNTA ${i + 1}</p>
+            <p style="color:var(--text-soft);font-size:0.875rem;margin:0 0 0.65rem;line-height:1.5">${r.pregunta}</p>
+            <p style="color:var(--text);font-size:0.9rem;line-height:1.6;background:var(--color-canvas-inset);border-radius:6px;padding:0.65rem;margin:0;white-space:pre-wrap">${r.respuesta || '<em style="color:var(--text-muted)">Sin respuesta</em>'}</p>
+          </div>
+        `).join('')}
+
+        ${sub.estado === 'pendiente' ? `
+          <div style="margin-top:1.5rem;padding-top:1.25rem;border-top:1px solid var(--border)">
+            <p style="color:var(--text-muted);font-size:0.82rem;margin:0 0 0.5rem">Feedback para el usuario (opcional):</p>
+            <textarea id="quiz-feedback" placeholder="Ej: Excelente respuesta. / Repasá el punto 3 de la clase." style="width:100%;min-height:80px;background:var(--color-canvas-inset);border:1px solid var(--color-border-default);border-radius:8px;color:var(--text);font-size:0.85rem;padding:0.65rem;resize:vertical;box-sizing:border-box;font-family:inherit"></textarea>
+            <div style="display:flex;gap:0.75rem;margin-top:1rem">
+              <button class="btn btn--primary" style="flex:1" onclick="window.aprobarQuiz('${sub.id}', '${sub.uid}', ${sub.puntos}, '${sub.cursoId}', '${sub.cursoTitulo?.replace(/'/g,"\\'")}', '${sub.nivel}')">
+                ✅ APROBAR — Asignar ${sub.puntos} puntos
+              </button>
+              <button class="btn btn--outline" style="flex:1;border-color:var(--color-accent-fg);color:var(--color-accent-fg)" onclick="window.rechazarQuiz('${sub.id}', '${sub.uid}')">
+                ❌ RECHAZAR
+              </button>
+            </div>
+          </div>
+        ` : `
+          <div style="background:${estadoColor[sub.estado]}11;border:1px solid ${estadoColor[sub.estado]}44;border-radius:8px;padding:0.75rem;color:${estadoColor[sub.estado]};font-size:0.875rem;margin-top:1rem">
+            ${sub.estado === 'aprobado' ? '✅ Quiz aprobado — puntos asignados automáticamente.' : `❌ Rechazado. ${sub.feedback ? 'Feedback: ' + sub.feedback : ''}`}
+          </div>
+        `}
+      `;
+
+      modal.style.display = 'flex';
+      modal.scrollTop = 0;
+    };
+
+    window.aprobarQuiz = async function(subId, uid, puntos, cursoId, cursoTitulo, nivel) {
+      const feedback = document.getElementById('quiz-feedback')?.value?.trim() || 'Quiz aprobado. ¡Felicidades!';
+      try {
+        const btn = modal.querySelector('.btn--primary');
+        if (btn) { btn.disabled = true; btn.textContent = 'Procesando…'; }
+
+        // 1. Actualizar submission
+        await updateDoc(doc(db, 'quiz_submissions', subId), {
+          estado: 'aprobado',
+          feedback,
+          fechaRevision: Timestamp.now(),
+        });
+
+        // 2. Sumar puntos al usuario (usando increment atómico)
+        await updateDoc(doc(db, 'users', uid), {
+          puntos: increment(puntos),
+          puntosTotal: increment(puntos),
+        });
+
+        // 3. Registrar badge/certificado en colección de logros de quiz
+        await addDoc(collection(db, 'quiz_logros'), {
+          uid,
+          cursoId,
+          cursoTitulo,
+          nivel: nivel || 'Básico',
+          puntos,
+          aprobado: true,
+          fecha: Timestamp.now(),
+        });
+
+        // 4. Notificar al usuario (dentro de la app + aviso del navegador/celular)
+        await crearNotificacion({
+          uid,
+          tipo: TIPOS_NOTIF.QUIZ_APROBADO,
+          titulo: '¡Quiz aprobado! ✅',
+          mensaje: `Aprobaste el quiz de "${cursoTitulo}" y ganaste ${puntos} puntos.`,
+          link: 'ficha.html',
+        });
+
+        alert(`✅ Quiz aprobado. Se asignaron ${puntos} puntos a @${uid.substring(0,8)}.`);
+        modal.style.display = 'none';
+
+        // Refrescar lista
+        const activeFilter = document.querySelector('[data-qfilter].btn--primary')?.dataset?.qfilter || 'pendiente';
+        loadQuizSubmissions(activeFilter);
+
+        // Actualizar badge de pendientes
+        updatePendienteCount();
+      } catch(e) {
+        alert('Error: ' + e.message);
+      }
+    };
+
+    window.rechazarQuiz = async function(subId, uid) {
+      const feedback = document.getElementById('quiz-feedback')?.value?.trim() || 'Respuestas insuficientes. Repasá el contenido e intentá de nuevo.';
+      try {
+        await updateDoc(doc(db, 'quiz_submissions', subId), {
+          estado: 'rechazado',
+          feedback,
+          fechaRevision: Timestamp.now(),
+        });
+
+        await crearNotificacion({
+          uid,
+          tipo: TIPOS_NOTIF.QUIZ_RECHAZADO,
+          titulo: 'Quiz no aprobado',
+          mensaje: feedback,
+          link: 'ficha.html',
+        });
+
+        alert('❌ Quiz rechazado. El usuario puede volver a intentarlo.');
+        modal.style.display = 'none';
+        const activeFilter = document.querySelector('[data-qfilter].btn--primary')?.dataset?.qfilter || 'pendiente';
+        loadQuizSubmissions(activeFilter);
+        updatePendienteCount();
+      } catch(e) {
+        alert('Error: ' + e.message);
+      }
+    };
+
+    async function updatePendienteCount() {
+      try {
+        const snap = await getDocs(query(collection(db, 'quiz_submissions'), where('estado', '==', 'pendiente')));
+        const count = snap.size;
+
+        // Badge en botón filtro de quizzes
+        const badge = document.getElementById('q-count-pendiente');
+        if (badge) badge.textContent = count;
+
+        // Stat card en resumen
+        const statEl = document.querySelector('[data-stat="quizzes-pendientes"]');
+        if (statEl) statEl.textContent = count;
+
+        // Badges visuales en sidebar y menú móvil
+        const sidebarBadge = document.getElementById('sidebar-quiz-badge');
+        const moreBadge    = document.getElementById('more-quiz-badge');
+        if (count > 0) {
+          if (sidebarBadge) { sidebarBadge.textContent = count; sidebarBadge.style.display = 'inline'; }
+          if (moreBadge)    { moreBadge.textContent = count;    moreBadge.style.display = 'inline'; }
+        } else {
+          if (sidebarBadge) sidebarBadge.style.display = 'none';
+          if (moreBadge)    moreBadge.style.display = 'none';
+        }
+      } catch(e) {}
+    }
+
+    // Cargar count al iniciar el panel
+    updatePendienteCount();
+
+    // ── RANKING en Resumen ──
+    async function loadRanking() {
+      const el = document.getElementById('admin-ranking-lista');
+      if (!el) return;
+      try {
+        const snap = await getDocs(query(collection(db, 'users'), where('estado', '==', 'aprobado')));
+        const users = snap.docs.map(d => ({ uid: d.id, ...d.data() }))
+          .sort((a, b) => (b.puntos || 0) - (a.puntos || 0));
+
+        if (users.length === 0) {
+          el.innerHTML = '<p class="section-subtitle">Ningún miembro tiene puntos todavía.</p>';
+          return;
+        }
+
+        const medalias = ['🥇', '🥈', '🥉'];
+        el.innerHTML = `
+          <div style="background:var(--bg-card);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+            ${users.map((u, i) => {
+              const pts = u.puntos || 0;
+              const medalla = medalias[i] || `#${i + 1}`;
+              const isTop = i < 3;
+              return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.85rem 1rem;border-bottom:1px solid var(--border-muted);${isTop ? 'background:var(--bg-elevated)' : ''}">
+                <span style="font-size:${isTop ? '1.2rem' : '0.85rem'};width:32px;text-align:center;font-weight:700;color:${isTop ? 'var(--text)' : 'var(--text-muted)'}">${medalla}</span>
+                <div style="flex:1">
+                  <p style="margin:0;font-size:0.9rem;font-weight:600;color:var(--text)">@${u.username || u.uid?.substring(0,8)}</p>
+                  <p style="margin:0.1rem 0 0;color:var(--text-muted);font-size:0.75rem">${u.displayName || ''} ${u.rango ? '· ' + u.rango : ''}</p>
+                </div>
+                <span style="font-size:0.95rem;font-weight:700;color:#c6a965">⭐ ${pts}</span>
+              </div>`;
+            }).join('')}
+          </div>
+        `;
+      } catch(e) {
+        el.innerHTML = '<p class="section-subtitle" style="color:#c9776d">Error al cargar ranking.</p>';
+      }
+    }
+
+    loadRanking();
+    document.querySelectorAll('[data-tab="resumen"]').forEach(t => {
+      t.addEventListener('click', loadRanking);
+    });
+  </script>
+
+  <script>
+    // Admin "Más" menu
+    const moreBtn  = document.getElementById('admin-more-btn');
+    const moreMenu = document.getElementById('admin-more-menu');
+
+    moreBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      moreMenu.style.display = moreMenu.style.display === 'none' ? 'block' : 'none';
+    });
+
+    document.querySelectorAll('.admin-more-item').forEach(item => {
+      item.addEventListener('click', () => {
+        moreMenu.style.display = 'none';
+      });
+    });
+
+    document.addEventListener('click', () => {
+      if (moreMenu) moreMenu.style.display = 'none';
+    });
+  </script>
+
+  <!-- CLASES EN VIVO: gestión desde el panel admin -->
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import {
+      collection, doc, getDocs, deleteDoc, updateDoc, query, orderBy,
+    } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+    import { requireAdmin } from './js/auth.js';
+
+    const grid = document.getElementById('clases-vivo-grid');
+    let cargado = false;
+
+    function estadoBadge(status) {
+      const map = {
+        'programada': '<span class="badge badge--pendiente">🗓️ Programada</span>',
+        'en-vivo':    '<span class="badge badge--aprobado">🔴 En vivo</span>',
+        'finalizada': '<span class="badge badge--info">✅ Finalizada</span>',
+      };
+      return map[status] || `<span class="badge">${status}</span>`;
+    }
+
+    async function loadClasesVivo() {
+      if (cargado) return;
+      cargado = true;
+      try {
+        const snap = await getDocs(query(collection(db, 'live_classes'), orderBy('createdAt', 'desc')));
+        const sesiones = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+
+        if (sesiones.length === 0) {
+          grid.innerHTML = '<p class="section-subtitle">Todavía no se creó ninguna clase en vivo. Usá "+ Nueva clase en vivo" dentro del chat comunitario.</p>';
+          return;
+        }
+
+        grid.innerHTML = sesiones.map((s) => `
+          <div class="card" data-live-id="${s.id}" style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:0.5rem;flex-wrap:wrap">
+              <div>
+                <h3 style="margin:0;font-size:0.95rem">${escapeHtml(s.title || 'Sin título')}</h3>
+                <p class="section-subtitle" style="margin:2px 0 0">${escapeHtml(s.categoria || 'General')} · Paso ${s.currentStep || 0}/${s.totalSteps || 0}</p>
+              </div>
+              ${estadoBadge(s.status)}
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.25rem">
+              <a class="btn btn--outline btn--small" href="chat.html?viva=${s.id}">💬 Abrir en chat</a>
+              ${s.status !== 'finalizada' ? `<button class="btn btn--small btn--danger" data-action="finalizar">Finalizar</button>` : ''}
+              <button class="btn btn--small btn--danger" data-action="eliminar" style="background:transparent;border:1px solid var(--color-danger-fg);color:var(--color-danger-fg)">Eliminar</button>
+            </div>
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('[data-action="finalizar"]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.closest('[data-live-id]').dataset.liveId;
+            if (!confirm('¿Finalizar esta clase en vivo?')) return;
+            await updateDoc(doc(db, 'live_classes', id), { status: 'finalizada' });
+            cargado = false;
+            loadClasesVivo();
+          });
+        });
+
+        grid.querySelectorAll('[data-action="eliminar"]').forEach((btn) => {
+          btn.addEventListener('click', async (e) => {
+            const id = e.target.closest('[data-live-id]').dataset.liveId;
+            if (!confirm('¿Eliminar esta clase en vivo? Esta acción no se puede deshacer.')) return;
+            try {
+              const stepsSnap = await getDocs(collection(db, 'live_classes', id, 'steps'));
+              await Promise.all(stepsSnap.docs.map((d) => deleteDoc(d.ref)));
+              await deleteDoc(doc(db, 'live_classes', id));
+              cargado = false;
+              loadClasesVivo();
+            } catch (err) {
+              alert('❌ Error al eliminar: ' + err.message);
+            }
+          });
+        });
+      } catch (err) {
+        grid.innerHTML = `<p class="section-subtitle" style="color:var(--color-danger-fg)">Error al cargar: ${err.message}</p>`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    document.querySelectorAll('[data-tab="clases-vivo"]').forEach((t) => {
+      t.addEventListener('click', loadClasesVivo);
+    });
+
+    requireAdmin('index.html').then((admin) => {
+      if (!admin) return;
+      // Si el panel se abre directamente en #clases-vivo, cargamos igual.
+      if (window.location.hash.replace('#', '') === 'clases-vivo') loadClasesVivo();
+    });
+  </script>
+
+  <a href="ayuda.html" class="help-fab" aria-label="Ayuda: cómo usar la Academia Indrhack" title="¿Necesitás ayuda? Tocá acá">?</a>
+  <script src="js/theme.js"></script>
+</body>
+</html>

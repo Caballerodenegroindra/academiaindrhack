@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>try{document.documentElement.setAttribute("data-theme", localStorage.getItem("indrhack-theme")||"dark");}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1428" />
+  <title>Academia Indrhack — Ciberseguridad y Hacking Ético</title>
+  <meta name="description" content="Aprendé ciberseguridad, hacking ético e informática en Academia Indrhack. Cursos, clases en vivo y una comunidad activa te esperan." />
+  <link rel="icon" type="image/png" href="assets/img/logo-indrhack.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo-indrhack.png" />
+  <link rel="canonical" href="https://bravoscomunidadindrhack.github.io/index.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Academia Indrhack — Ciberseguridad y Hacking Ético" />
+  <meta property="og:description" content="Aprendé ciberseguridad, hacking ético e informática en Academia Indrhack. Cursos, clases en vivo y una comunidad activa te esperan." />
+  <meta property="og:image" content="https://bravoscomunidadindrhack.github.io/assets/img/logo-indrhack.png" />
+  <meta property="og:url" content="https://bravoscomunidadindrhack.github.io/index.html" />
+  <meta property="og:locale" content="es_AR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Academia Indrhack — Ciberseguridad y Hacking Ético" />
+  <meta name="twitter:description" content="Aprendé ciberseguridad, hacking ético e informática en Academia Indrhack. Cursos, clases en vivo y una comunidad activa te esperan." />
+  <meta name="twitter:image" content="https://bravoscomunidadindrhack.github.io/assets/img/logo-indrhack.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "Academia Indrhack",
+    "description": "Formación en Informática, Ciberseguridad y Hacking Ético.",
+    "url": "https://bravoscomunidadindrhack.github.io/",
+    "logo": "https://bravoscomunidadindrhack.github.io/assets/img/logo-indrhack.png"
+  }
+  </script>
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- TOPBAR -->
+  <header class="navbar">
+    <a href="index.html" class="navbar__brand">
+      <img src="assets/img/logo-indrhack.png" alt="Academia Indrhack"> ACADEMIA INDRHACK
+    </a>
+    <nav class="navbar__links">
+      <a href="index.html" class="active" title="Ir a la página principal">Inicio</a>
+      <a href="cursos.html" title="Ver todos los cursos disponibles">Cursos</a>
+      <a href="noticias.html" title="Ver noticias y novedades">Noticias</a>
+      <a href="redes.html" title="Ver nuestras redes sociales">Redes</a>
+      <a href="configuracion.html" title="Configurar tu cuenta">Configuración</a>
+            <a href="ayuda.html" title="Guía de uso: cómo funciona la Academia">Ayuda</a>
+      <a href="clases-termux.html" title="Comandos de Termux">Termux</a>
+      <a href="notificaciones.html" title="Ver tus notificaciones">Notificaciones</a>
+      <div class="navbar__session" data-session-slot></div>
+    </nav>
+    <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro/oscuro">
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <button class="navbar__toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <!-- TABBAR (móvil) -->
+  <nav class="tabbar" aria-label="Navegación principal">
+    <div class="tabbar__inner">
+      <a href="index.html" class="tabbar__item active">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><polyline points="4 17 4 10 12 3 20 10 20 17"/><rect x="9" y="17" width="6" height="7"/></svg></span>
+        Inicio
+      </a>
+      <a href="cursos.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></span>
+        Cursos
+      </a>
+      <a href="noticias.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></span>
+        Noticias
+      </a>
+      <a href="login.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+        Ingresar
+      </a>
+      <a href="registro.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg></span>
+        Registro
+      </a>
+    </div>
+  </nav>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <img src="assets/img/logo-indrhack.png" alt="Academia Indrhack" class="hero__logo-img" />
+      <h1 class="hero__logo">ACADEMIA <span class="mark">INDRHACK</span></h1>
+      <p class="hero__subtitle">Formación en Informática · Ciberseguridad · Hacking Ético</p>
+      <p class="hero__motto">⚘ EL CONOCIMIENTO ES LA BASE ⚘</p>
+      <div class="hero__actions">
+        <a href="login.html" class="btn btn--primary">Iniciar sesión</a>
+        <a href="registro.html" class="btn btn--outline">Registrarse</a>
+      </div>
+    </section>
+
+    <!-- SECCIÓN INFORMATIVA -->
+    <section class="container section" style="padding-top:0">
+      <h2 class="section-title" style="text-align:center;margin-bottom:0.4rem">
+        ¿Qué es <span class="accent">Academia Indrhack</span>?
+      </h2>
+      <p class="section-subtitle" style="text-align:center;margin:0 auto 2rem;max-width:540px">
+        Comunidad dedicada a la formación en informática, ciberseguridad y hacking ético. Desde cero hasta niveles avanzados.
+      </p>
+
+      <div class="card-grid">
+        <div class="card">
+          <h3 style="margin-bottom:0.5rem">🛡️ Ciberseguridad</h3>
+          <p class="section-subtitle" style="margin:0">Aprende a proteger sistemas, redes y datos contra amenazas reales.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.5rem">💻 Hacking Ético</h3>
+          <p class="section-subtitle" style="margin:0">Domina técnicas ofensivas para defenderte mejor. De forma legal y ética.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.5rem">📚 Cursos</h3>
+          <p class="section-subtitle" style="margin:0">Accede a materiales y guías diseñadas para que avances a tu ritmo.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:0.5rem">🤝 Comunidad</h3>
+          <p class="section-subtitle" style="margin:0">Comparte conocimiento con una comunidad activa que te acompaña.</p>
+        </div>
+      </div>
+
+      <div style="text-align:center;margin-top:2rem">
+        <a href="registro.html" class="btn btn--primary">Unirme a la academia</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    ACADEMIA INDRHACK — Formación en Informática, Ciberseguridad y Hacking Ético
+  </footer>
+
+  <script src="js/particles.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/notif-widget.js"></script>
+  <script type="module" src="js/back-confirm.js"></script>
+
+  <script type="module">
+    import { auth } from './js/firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { db } from './js/firebase-config.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const hero = document.querySelector('.hero');
+    if (hero) hero.style.opacity = '0';
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        try {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          if (snap.exists()) {
+            const profile = snap.data();
+            if (profile.estado === 'aprobado') {
+              window.location.replace(profile.rol === 'administrador' ? 'panel-admin.html' : 'panel-usuario.html');
+              return;
+            }
+          }
+        } catch(e) {}
+      }
+      if (hero) { hero.style.transition = 'opacity 0.3s'; hero.style.opacity = '1'; }
+    });
+  </script>
+  <a href="ayuda.html" class="help-fab" aria-label="Ayuda: cómo usar la Academia Indrhack" title="¿Necesitás ayuda? Tocá acá">?</a>
+  <script src="js/theme.js"></script>
+</body>
+</html>

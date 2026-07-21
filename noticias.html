@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <script>try{document.documentElement.setAttribute("data-theme", localStorage.getItem("indrhack-theme")||"dark");}catch(e){}</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1428" />
+  <title>Noticias — Academia Indrhack</title>
+  <meta name="description" content="Enterate de las últimas noticias y novedades de Academia Indrhack y su comunidad." />
+  <link rel="icon" type="image/png" href="assets/img/logo-indrhack.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo-indrhack.png" />
+  <link rel="canonical" href="https://bravoscomunidadindrhack.github.io/noticias.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Noticias — Academia Indrhack" />
+  <meta property="og:description" content="Enterate de las últimas noticias y novedades de Academia Indrhack y su comunidad." />
+  <meta property="og:image" content="https://bravoscomunidadindrhack.github.io/assets/img/logo-indrhack.png" />
+  <meta property="og:url" content="https://bravoscomunidadindrhack.github.io/noticias.html" />
+  <meta property="og:locale" content="es_AR" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Noticias — Academia Indrhack" />
+  <meta name="twitter:description" content="Enterate de las últimas noticias y novedades de Academia Indrhack y su comunidad." />
+  <meta name="twitter:image" content="https://bravoscomunidadindrhack.github.io/assets/img/logo-indrhack.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css?v=2" />
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+
+  <header class="navbar">
+    <button type="button" class="navbar__back" onclick="if(document.referrer && document.referrer.indexOf(location.host)!==-1){history.back();}else{location.href='panel-usuario.html';}" aria-label="Volver" title="Volver">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+    </button>
+    <a href="index.html" class="navbar__brand"><img src="assets/img/logo-indrhack.png" alt="Academia Indrhack" style="height:36px;width:36px;object-fit:contain;border-radius:50%"> ACADEMIA INDRHACK</a>
+    <nav class="navbar__links">
+      <a href="index.html" title="Ir a la página principal">Inicio</a>
+      <a href="cursos.html" title="Ver todos los cursos disponibles">Cursos</a>
+      <a href="noticias.html" title="Ver noticias y novedades">Noticias</a>
+      <a href="redes.html" title="Ver nuestras redes sociales">Redes</a>
+            <a href="ayuda.html" title="Guía de uso: cómo funciona la Academia">Ayuda</a>
+      <a href="clases-termux.html" title="Comandos de Termux">Termux</a>
+      <a href="notificaciones.html" title="Ver tus notificaciones">Notificaciones</a>
+      <div class="navbar__session" data-session-slot></div>
+    </nav>
+    <button class="theme-toggle" data-theme-toggle type="button" aria-label="Cambiar entre tema claro y oscuro" title="Cambiar tema claro/oscuro">
+      <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+    </button>
+
+    <button class="navbar__toggle" aria-label="Abrir menú">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav class="tabbar" aria-label="Navegación principal">
+    <div class="tabbar__inner">
+      <a href="cursos.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg></span>
+        Cursos
+      </a>
+      <a href="chat.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+        Chat
+      </a>
+      <a href="panel-usuario.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><polyline points="4 17 4 10 12 3 20 10 20 17"/><rect x="9" y="17" width="6" height="7"/></svg></span>
+        Mi Panel
+      </a>
+      <a href="ia-asistente.html" class="tabbar__item">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></span>
+        IA
+      </a>
+      <a href="panel-usuario.html#ranking" class="tabbar__item" id="tab-ranking-btn">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+        Ranking
+      </a>
+      <a href="notificaciones.html" class="tabbar__item" style="position:relative">
+        <span class="tabbar__icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 00-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg></span>
+        <span class="tabbar__label">Avisos</span>
+        <span class="notif-dot" data-notif-dot style="display:none"></span>
+      </a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="container section">
+      <h1 class="section-title">Noticias y <span class="accent">Novedades</span></h1>
+      <p class="section-subtitle">Enterate de las últimas clases, eventos y anuncios importantes de la academia.</p>
+
+      <div id="noticias-grid" style="margin-top:2rem">
+        <p class="section-subtitle">Cargando noticias...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    ACADEMIA INDRHACK — Formación en Informática, Ciberseguridad y Hacking Ético
+  </footer>
+
+  <script src="js/particles.js"></script>
+  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/notif-widget.js"></script>
+  <script type="module" src="js/back-confirm.js"></script>
+  <script type="module">
+    import { db } from './js/firebase-config.js';
+    import { collection, getDocs, orderBy, query, where } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    const grid = document.getElementById('noticias-grid');
+
+    const CATEGORIAS = {
+      clase: { label: 'Clase', color: '#1c3f73' },
+      evento: { label: 'Evento', color: '#ff6b35' },
+      anuncio: { label: 'Anuncio', color: '#a855f7' },
+      importante: { label: '⚠️ Importante', color: '#ff3b3b' },
+    };
+
+    try {
+      const q = query(collection(db, 'noticias'), where('publicado', '==', true), orderBy('fecha', 'desc'));
+      const snap = await getDocs(q);
+
+      if (snap.empty) {
+        grid.innerHTML = '<p class="section-subtitle">No hay noticias publicadas aún.</p>';
+        return;
+      }
+
+      grid.innerHTML = snap.docs.map(d => {
+        const n = d.data();
+        const cat = CATEGORIAS[n.categoria] || { label: n.categoria, color: '#aaa' };
+        const fecha = n.fecha?.toDate ? n.fecha.toDate().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' }) : '—';
+        return `
+          <div class="card" style="margin-bottom:1.5rem">
+            <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap">
+              <span style="background:${cat.color}22;color:${cat.color};border:1px solid ${cat.color};border-radius:20px;padding:2px 12px;font-size:0.78rem;font-weight:600">${cat.label}</span>
+              <span style="color:#888;font-size:0.82rem">${fecha}</span>
+            </div>
+            <h3 style="margin:0 0 0.5rem">${n.titulo}</h3>
+            <p class="section-subtitle" style="white-space:pre-wrap">${n.contenido}</p>
+            ${n.enlace ? `<a href="${n.enlace}" target="_blank" class="btn btn--small btn--outline" style="margin-top:0.75rem">Ver más →</a>` : ''}
+          </div>`;
+      }).join('');
+    } catch (err) {
+      grid.innerHTML = '<p class="section-subtitle">Error al cargar noticias.</p>';
+    }
+  </script>
+
+  <script type="module">
+    import { auth } from './js/firebase-config.js';
+    import { onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { db } from './js/firebase-config.js';
+    import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // Smart inicio link - redirect to panel if logged in
+    onAuthStateChanged(auth, async (user) => {
+      const inicioLinks = document.querySelectorAll('a[href="index.html"]');
+      if (user) {
+        try {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          if (snap.exists() && snap.data().estado === 'aprobado') {
+            const panel = snap.data().rol === 'administrador' ? 'panel-admin.html' : 'panel-usuario.html';
+            inicioLinks.forEach(a => { a.href = panel; a.textContent = 'Mi Panel'; });
+            return;
+          }
+        } catch(e) {}
+      }
+    });
+  </script>
+  <a href="ayuda.html" class="help-fab" aria-label="Ayuda: cómo usar la Academia Indrhack" title="¿Necesitás ayuda? Tocá acá">?</a>
+  <script src="js/theme.js"></script>
+</body>
+</html>
